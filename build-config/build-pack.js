@@ -3,20 +3,32 @@
 const builder = require('electron-builder')
 const beforePack = require('./build-before-pack')
 const afterPack = require('./build-after-pack')
+const packageInfo = require('../package.json')
+
+const brand = packageInfo.liupai
+const githubOwner = process.env.LIUPAI_GITHUB_OWNER
+const githubRepo = process.env.LIUPAI_GITHUB_REPO
+const githubPublish = githubOwner && githubRepo
+  ? [{
+      provider: 'github',
+      owner: githubOwner,
+      repo: githubRepo,
+    }]
+  : undefined
 
 /**
 * @type {import('electron-builder').Configuration}
 * @see https://www.electron.build/configuration/configuration
 */
 const options = {
-  appId: 'cn.toside.music.desktop',
-  productName: 'lx-music-desktop',
+  appId: brand.appId,
+  productName: brand.productName,
   beforePack,
   afterPack,
   protocols: {
-    name: 'lx-music-protocol',
+    name: `${brand.productName}-protocol`,
     schemes: [
-      'lxmusic',
+      brand.protocol,
     ],
   },
   directories: {
@@ -46,13 +58,7 @@ const options = {
     './LICENSE',
     './NOTICE',
   ],
-  publish: [
-    {
-      provider: 'github',
-      owner: 'lyswhut',
-      repo: 'lx-music-desktop',
-    },
-  ],
+  ...(githubPublish ? { publish: githubPublish } : {}),
 }
 /**
  * @type {import('electron-builder').Configuration}
@@ -61,7 +67,7 @@ const options = {
 const winOptions = {
   win: {
     icon: './resources/icons/icon.ico',
-    legalTrademarks: 'lyswhut',
+    legalTrademarks: brand.name,
     // artifactName: '${productName}-v${version}-${env.ARCH}-${env.TARGET}.${ext}',
   },
   nsis: {
@@ -70,7 +76,7 @@ const winOptions = {
     allowToChangeInstallationDirectory: true,
     // differentialPackage: true,
     license: './licenses/LIUPAI-EULA.zh-CN.txt',
-    shortcutName: 'LX Music',
+    shortcutName: brand.name,
   },
 }
 /**
@@ -89,11 +95,11 @@ const linuxOptions = {
       // https://specifications.freedesktop.org/desktop-entry-spec/latest/example.html
       // https://developer.gnome.org/documentation/guidelines/maintainer/integrating.html#desktop-files
       entry: {
-        Name: 'LX Music',
-        'Name[zh_CN]': 'LX Music',
-        'Name[zh_TW]': 'LX Music',
+        Name: brand.name,
+        'Name[zh_CN]': brand.name,
+        'Name[zh_TW]': brand.name,
         Encoding: 'UTF-8',
-        MimeType: 'x-scheme-handler/lxmusic',
+        MimeType: `x-scheme-handler/${brand.protocol}`,
         StartupNotify: 'false',
       },
     },
@@ -130,7 +136,7 @@ const macOptions = {
         path: '/Applications',
       },
     ],
-    title: 'LX Music v${version}',
+    title: `${brand.name} v\${version}`,
   },
 }
 
@@ -270,6 +276,9 @@ const createTarget = {
  * @param {'onTagOrDraft' | 'always' | 'never'} publishType 发布类型
  */
 const build = async(target, arch, packageType, publishType) => {
+  if (publishType != null && publishType != 'never' && !githubPublish) {
+    throw new Error('Publishing requires LIUPAI_GITHUB_OWNER and LIUPAI_GITHUB_REPO')
+  }
   if (target == 'dir') {
     await builder.build({
       dir: true,

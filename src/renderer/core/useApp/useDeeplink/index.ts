@@ -5,6 +5,7 @@ import { useDialog } from './utils'
 import useMusicAction from './useMusicAction'
 import useSonglistAction from './useSonglistAction'
 import usePlayerAction from './usePlayerAction'
+import { BRAND } from '@common/brand'
 
 export default () => {
   let isInited = false
@@ -19,7 +20,7 @@ export default () => {
   const handleLinkAction = async(link: string) => {
     // console.log(link)
     const [url, search] = link.split('?')
-    const [type, action, ...paths] = url.replace('lxmusic://', '').split('/')
+    const [type, action, ...paths] = url.replace(`${BRAND.protocol}://`, '').split('/')
     const params: {
       paths: string[]
       data?: any

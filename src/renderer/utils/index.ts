@@ -1,4 +1,5 @@
 import { dateFormat } from '@common/utils/common'
+import { BRAND } from '@common/brand'
 
 export * from '@common/utils/renderer'
 export * from '@common/utils/nodejs'
@@ -38,7 +39,7 @@ export const dateFormat2 = (time: number): string => {
  */
 let dom_title = document.getElementsByTagName('title')[0]
 export const setTitle = (title: string | null) => {
-  title ||= 'LX Music'
+  title ||= BRAND.name
   dom_title.innerText = title
 }
 

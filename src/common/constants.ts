@@ -1,4 +1,6 @@
-export const URL_SCHEME_RXP = /^lxmusic:\/\//
+import { BRAND } from './brand'
+
+export const URL_SCHEME_RXP = new RegExp(`^${BRAND.protocol}:\\/\\/`)
 
 export const SPLIT_CHAR = {
   DISLIKE_NAME: '@',
