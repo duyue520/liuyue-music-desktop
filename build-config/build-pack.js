@@ -5,14 +5,16 @@ const beforePack = require('./build-before-pack')
 const afterPack = require('./build-after-pack')
 const packageInfo = require('../package.json')
 
-const brand = packageInfo.liupai
-const githubOwner = process.env.LIUPAI_GITHUB_OWNER
-const githubRepo = process.env.LIUPAI_GITHUB_REPO
-const githubPublish = githubOwner && githubRepo
+const brand = packageInfo.liuyue
+const githubOwner = process.env.LIUYUE_GITHUB_OWNER
+const githubRepo = process.env.LIUYUE_GITHUB_REPO
+const ownedGithubOwner = 'duyue520'
+const ownedGithubRepo = 'liuyue-music-desktop'
+const githubPublish = githubOwner == ownedGithubOwner && githubRepo == ownedGithubRepo
   ? [{
       provider: 'github',
-      owner: githubOwner,
-      repo: githubRepo,
+      owner: ownedGithubOwner,
+      repo: ownedGithubRepo,
     }]
   : undefined
 
@@ -77,7 +79,7 @@ const winOptions = {
     language: '2052',
     allowToChangeInstallationDirectory: true,
     // differentialPackage: true,
-    license: './licenses/LIUPAI-EULA.zh-CN.txt',
+    license: './licenses/LIUYUE-EULA.zh-CN.txt',
     shortcutName: brand.name,
   },
 }
@@ -107,7 +109,7 @@ const linuxOptions = {
     },
   },
   appImage: {
-    license: './licenses/LIUPAI-EULA.zh-CN.txt',
+    license: './licenses/LIUYUE-EULA.zh-CN.txt',
     category: 'Utility;AudioVideo;Audio;Player;Music;',
   },
 }
@@ -279,7 +281,7 @@ const createTarget = {
  */
 const build = async(target, arch, packageType, publishType) => {
   if (publishType != null && publishType != 'never' && !githubPublish) {
-    throw new Error('Publishing requires LIUPAI_GITHUB_OWNER and LIUPAI_GITHUB_REPO')
+    throw new Error('Publishing requires LIUYUE_GITHUB_OWNER=duyue520 and LIUYUE_GITHUB_REPO=liuyue-music-desktop')
   }
   if (target == 'dir') {
     await builder.build({
