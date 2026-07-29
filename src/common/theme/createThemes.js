@@ -296,7 +296,7 @@ const defaultThemes = [
   },
   {
     id: 'naruto',
-    name: '木叶之村',
+    name: '叶影青岚',
     isDark: false,
     isDarkFont: false,
     config: {
@@ -367,6 +367,102 @@ const defaultThemes = [
       '--color-badge-tertiary': 'var(--color-primary-light-100)',
     },
   },
+  {
+    id: 'liupai_star_meeting',
+    name: '星轨相逢',
+    isDark: true,
+    isDarkFont: false,
+    config: {
+      primary: 'rgb(50, 183, 165)',
+      font: 'rgb(240, 243, 247)',
+      '--color-app-background': 'rgba(16, 24, 42, 0.12)',
+      '--color-main-background': 'rgba(17, 25, 43, 0.82)',
+      '--color-nav-font': 'rgb(244, 201, 93)',
+      '--background-image': 'url(./theme_images/liupai_star_meeting.webp)',
+      '--background-image-position': 'center',
+      '--background-image-size': 'cover',
+
+      '--color-btn-hide': '#32b7a5',
+      '--color-btn-min': '#f4c95d',
+      '--color-btn-close': '#f06a5b',
+
+      '--color-badge-primary': '#f4c95d',
+      '--color-badge-secondary': '#32b7a5',
+      '--color-badge-tertiary': '#f06a5b',
+    },
+  },
+  {
+    id: 'liupai_rain_clear',
+    name: '雨幕晴空',
+    isDark: false,
+    isDarkFont: false,
+    config: {
+      primary: 'rgb(39, 132, 166)',
+      font: 'rgb(25, 32, 38)',
+      '--color-app-background': 'rgba(235, 244, 247, 0.12)',
+      '--color-main-background': 'rgba(247, 250, 251, 0.84)',
+      '--color-nav-font': 'rgb(25, 105, 132)',
+      '--background-image': 'url(./theme_images/liupai_rain_clear.webp)',
+      '--background-image-position': 'center',
+      '--background-image-size': 'cover',
+
+      '--color-btn-hide': '#32b7a5',
+      '--color-btn-min': '#f4c95d',
+      '--color-btn-close': '#f06a5b',
+
+      '--color-badge-primary': '#2784a6',
+      '--color-badge-secondary': '#32b7a5',
+      '--color-badge-tertiary': '#f06a5b',
+    },
+  },
+  {
+    id: 'liupai_ink_realm',
+    name: '墨印秘境',
+    isDark: false,
+    isDarkFont: false,
+    config: {
+      primary: 'rgb(54, 62, 65)',
+      font: 'rgb(28, 30, 31)',
+      '--color-app-background': 'rgba(244, 245, 243, 0.08)',
+      '--color-main-background': 'rgba(248, 248, 246, 0.84)',
+      '--color-nav-font': 'rgb(45, 51, 53)',
+      '--background-image': 'url(./theme_images/liupai_ink_realm.webp)',
+      '--background-image-position': 'center',
+      '--background-image-size': 'cover',
+
+      '--color-btn-hide': '#32b7a5',
+      '--color-btn-min': '#d6b24f',
+      '--color-btn-close': '#d55b49',
+
+      '--color-badge-primary': '#d55b49',
+      '--color-badge-secondary': '#32a194',
+      '--color-badge-tertiary': '#666d70',
+    },
+  },
+  {
+    id: 'liupai_flame_night',
+    name: '焰羽夜行',
+    isDark: true,
+    isDarkFont: false,
+    config: {
+      primary: 'rgb(244, 201, 93)',
+      font: 'rgb(241, 244, 244)',
+      '--color-app-background': 'rgba(5, 28, 35, 0.1)',
+      '--color-main-background': 'rgba(8, 31, 39, 0.82)',
+      '--color-nav-font': 'rgb(244, 201, 93)',
+      '--background-image': 'url(./theme_images/liupai_flame_night.webp)',
+      '--background-image-position': 'center',
+      '--background-image-size': 'cover',
+
+      '--color-btn-hide': '#32b7a5',
+      '--color-btn-min': '#f4c95d',
+      '--color-btn-close': '#f06a5b',
+
+      '--color-badge-primary': '#f4c95d',
+      '--color-badge-secondary': '#32b7a5',
+      '--color-badge-tertiary': '#f06a5b',
+    },
+  },
 ]
 
 const themes = defaultThemes.map(({ config: { primary, font, ...extInfo }, ...themeInfo }) => {
@@ -381,4 +477,3 @@ const themes = defaultThemes.map(({ config: { primary, font, ...extInfo }, ...th
 })
 
 fs.writeFileSync(path.join(__dirname, 'index.json'), JSON.stringify(themes, null, 2))
-
