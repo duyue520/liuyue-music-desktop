@@ -6,9 +6,9 @@ import {
   onThemeChange,
   openDevTools,
   quitApp,
-  setFullScreen,
   showHideWindowToggle,
 } from '@renderer/utils/ipc'
+import { setMainWindowFullscreen } from '@renderer/utils/fullscreen'
 import {
   isFullscreen,
   themeId,
@@ -36,9 +36,7 @@ const handle_key_down = ({ event, type, key }: LX.KeyDownEevent) => {
   if ((event.target as HTMLElement).tagName != 'INPUT') {
     if (isFullscreen.value) {
       event.lx_handled = true
-      void setFullScreen(false).then(fullscreen => {
-        isFullscreen.value = fullscreen
-      })
+      void setMainWindowFullscreen(false)
     }
     return
   }
@@ -61,9 +59,7 @@ const handle_fullscreen = (event: LX.KeyDownEevent) => {
   if (typeof event == 'boolean') {
     fullscreen = event
   } else if (event.event?.repeat) return
-  void setFullScreen(fullscreen).then(fullscreen => {
-    isFullscreen.value = fullscreen
-  })
+  void setMainWindowFullscreen(fullscreen)
 }
 const handle_selection = (event: LX.KeyDownEevent) => {
   event.event?.preventDefault()
