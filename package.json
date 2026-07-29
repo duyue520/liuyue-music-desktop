@@ -1,12 +1,12 @@
 {
-  "name": "liupai-desktop",
+  "name": "liuyue-music-desktop",
   "version": "0.1.0",
-  "description": "流拍桌面音乐工具",
-  "liupai": {
-    "name": "流拍",
-    "productName": "liupai",
-    "appId": "cn.liupai.music.desktop",
-    "protocol": "liupai",
+  "description": "流月桌面音乐工具",
+  "liuyue": {
+    "name": "流月",
+    "productName": "liuyue",
+    "appId": "cn.liuyue.music.desktop",
+    "protocol": "liuyue",
     "tagline": "跟着节拍，发现新鲜",
     "pricing": {
       "trialDays": 3,
@@ -95,16 +95,16 @@
   },
   "macLanguagesInfoPlistStrings": {
     "en": {
-      "CFBundleDisplayName": "流拍",
-      "CFBundleName": "流拍"
+      "CFBundleDisplayName": "流月",
+      "CFBundleName": "流月"
     },
     "zh_CN": {
-      "CFBundleDisplayName": "流拍",
-      "CFBundleName": "流拍"
+      "CFBundleDisplayName": "流月",
+      "CFBundleName": "流月"
     },
     "zh_TW": {
-      "CFBundleDisplayName": "流拍",
-      "CFBundleName": "流拍"
+      "CFBundleDisplayName": "流月",
+      "CFBundleName": "流月"
     }
   },
   "keywords": [
@@ -113,7 +113,7 @@
     "vuejs3"
   ],
   "author": {
-    "name": "流拍软件运营者"
+    "name": "流月软件运营者"
   },
   "license": "Apache-2.0",
   "devDependencies": {
