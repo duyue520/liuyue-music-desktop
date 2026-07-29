@@ -18,9 +18,9 @@ material-modal(:show="versionInfo.showModal" max-width="60%" @close="handleClose
       div(:class="$style.current")
         h3 当前版本：{{ versionInfo.version }}
         div(:class="$style.desc")
-          p 流拍更新服务尚未配置，当前版本不会连接其他项目的发布地址。
+          p 流月更新服务尚未配置，当前版本不会连接其他项目的发布地址。
           p(v-if="releaseUrl")
-            base-btn(min aria-label="点击打开" @click="handleOpenUrl(releaseUrl)") 打开流拍发布页
+            base-btn(min aria-label="点击打开" @click="handleOpenUrl(releaseUrl)") 打开流月发布页
     div(:class="$style.footer")
       div(:class="$style.btns")
         template(v-if="updateEnabled")
@@ -70,7 +70,7 @@ material-modal(:show="versionInfo.showModal" max-width="60%" @close="handleClose
       div(:class="$style.desc")
         p 发现有新版本啦，你可以选择自动更新或手动更新。
         p(v-if="releaseUrl") 手动更新可以去&nbsp;
-          strong.hover.underline(aria-label="点击打开" @click="handleOpenUrl(releaseUrl)") 流拍发布页
+          strong.hover.underline(aria-label="点击打开" @click="handleOpenUrl(releaseUrl)") 流月发布页
           | 下载。
         p(v-if="progress") 当前下载进度：{{ progress }}
         p(v-else) &nbsp;

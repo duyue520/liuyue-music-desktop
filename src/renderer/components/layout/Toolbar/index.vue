@@ -1,7 +1,7 @@
 <template>
   <div :class="[$style.toolbar, { [$style.fullscreen]: isFullscreen }, appSetting['common.controlBtnPosition'] == 'left' ? $style.controlBtnLeft : $style.controlBtnRight]">
     <SearchInput :placeholder="$t('search__welcome')" />
-    <div v-if="appSetting['common.controlBtnPosition'] == 'left'" :class="$style.logo">流拍</div>
+    <div v-if="appSetting['common.controlBtnPosition'] == 'left'" :class="$style.logo">流月</div>
     <ControlBtns v-else />
   </div>
 </template>

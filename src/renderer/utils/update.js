@@ -17,7 +17,7 @@ const request = async(url, retryNum = 0) => {
 
 export const getVersionInfo = async() => {
   if (!BRAND.update.enabled || !BRAND.update.versionUrl) {
-    throw new Error('Liupai update service is not configured')
+    throw new Error('Liuyue update service is not configured')
   }
 
   return request(BRAND.update.versionUrl).then(info => {

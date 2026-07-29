@@ -3,10 +3,10 @@ import { BRAND } from '../../src/common/brand'
 
 describe('brand configuration', () => {
   it('uses the confirmed product identity', () => {
-    expect(BRAND.name).toBe('流拍')
-    expect(BRAND.productName).toBe('liupai')
-    expect(BRAND.appId).toBe('cn.liupai.music.desktop')
-    expect(BRAND.protocol).toBe('liupai')
+    expect(BRAND.name).toBe('流月')
+    expect(BRAND.productName).toBe('liuyue')
+    expect(BRAND.appId).toBe('cn.liuyue.music.desktop')
+    expect(BRAND.protocol).toBe('liuyue')
     expect(BRAND.tagline).toBe('跟着节拍，发现新鲜')
   })
 
