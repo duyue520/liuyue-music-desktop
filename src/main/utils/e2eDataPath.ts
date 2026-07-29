@@ -6,6 +6,9 @@ interface ResolveE2EDataPathOptions {
   temporaryRoot: string
 }
 
+export const getRuntimeEnvironment = (): NodeJS.ProcessEnv =>
+  Reflect.get(process, 'env')
+
 export const resolveE2EDataPath = ({
   environment,
   argv,

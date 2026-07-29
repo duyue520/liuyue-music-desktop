@@ -690,8 +690,8 @@ export const minWindow = () => {
 /**
  * 最大化窗口
  */
-export const maxWindow = () => {
-  rendererSend(WIN_MAIN_RENDERER_EVENT_NAME.max)
+export const maxWindow = async() => {
+  return rendererInvoke<boolean>(WIN_MAIN_RENDERER_EVENT_NAME.max)
 }
 
 /**

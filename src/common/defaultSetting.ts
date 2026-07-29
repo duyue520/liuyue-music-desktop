@@ -5,9 +5,11 @@ const isMac = process.platform == 'darwin'
 const isWin = process.platform == 'win32'
 
 const defaultSetting: LX.AppSetting = {
-  version: '2.1.0',
+  version: '2.3.0',
 
   'common.windowSizeId': 3,
+  'common.windowBounds': null,
+  'common.windowMaximized': false,
   'common.fontSize': 16,
   'common.startInFullscreen': false,
   'common.langId': null,
@@ -17,11 +19,16 @@ const defaultSetting: LX.AppSetting = {
   'common.isShowAnimation': true,
   'common.randomAnimate': true,
   'common.isAgreePact': false,
+  'common.pactAcceptedAt': 0,
   'common.controlBtnPosition': isMac ? 'left' : 'right',
   'common.playBarProgressStyle': 'mini',
   'common.transparentWindow': !isMac,
   'common.tryAutoUpdate': false,
   'common.showChangeLog': true,
+
+  'local.recentPaths': [],
+  'local.lastScanAt': 0,
+  'local.libraryPaths': [],
 
   'player.startupAutoPlay': false,
   'player.togglePlayMethod': 'listLoop',

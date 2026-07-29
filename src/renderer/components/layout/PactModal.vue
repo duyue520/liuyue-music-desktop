@@ -1,23 +1,41 @@
 <template>
-  <material-modal :show="!isAgreePact || isShowPact" max-width="70%" :bg-close="isAgreePact" :close-btn="isAgreePact" @close="handleClose(false)">
-    <main :class="$style.main">
-      <h2>流月首次使用须知</h2>
-      <div class="select scroll" :class="$style.content">
-        <template v-if="!isAgreePact"><p><strong>流月免费、开源，无需注册账号。请先阅读以下摘要。</strong></p><br></template>
-        <p><strong>一、本地优先</strong></p><br>
-        <p>播放记录、歌单、设置和用户导入的扩展默认保存在本机。除非用户主动启用联网功能，流月不会要求登录或上传个人音乐库。</p><br>
-        <p><strong>二、内容与合法使用</strong></p><br>
-        <p>流月是音乐管理与播放工具。用户导入的本地文件、自定义接口、歌单及其他内容，由用户自行确保来源和使用方式合法。请尊重版权并遵守所在地法律。</p><br>
-        <p><strong>三、开源及第三方许可</strong></p><br>
-        <p>本软件包含对&nbsp;<span class="hover underline" @click="openUrl('https://github.com/lyswhut/lx-music-desktop')">lx-music-desktop</span>&nbsp;的修改和扩展，上游代码依据&nbsp;<strong class="hover underline" @click="openUrl('https://www.apache.org/licenses/LICENSE-2.0')">Apache License 2.0</strong>&nbsp;授权。本协议不限制用户依据开源许可证已经获得的权利。</p><br>
-        <p><strong>四、免责与责任限制</strong></p><br>
-        <p>流月会尽合理努力维护自有功能，但不保证第三方接口、用户导入内容或外部平台永久可用。本协议中的免责和责任限制只在适用法律允许的范围内有效。</p><br>
-        <p>完整开源许可和第三方声明随安装包提供。继续使用即表示同意遵守上述规则。</p>
-        <p v-if="!isAgreePact"><strong>接受请点击“同意”；不同意请退出软件。</strong></p>
+  <material-modal
+    :show="!isAgreePact || isShowPact"
+    max-width="560px"
+    width="calc(100% - 32px)"
+    :bg-close="isAgreePact"
+    :close-btn="isAgreePact"
+    @close="handleClose(false)"
+  >
+    <main
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pact-title"
+      :class="$style.main"
+    >
+      <h2 id="pact-title">流月首次使用须知</h2>
+      <p :class="$style.intro">流月免费、开源，无需注册账号，数据默认保存在本机。</p>
+      <ul :class="$style.summary">
+        <li>
+          <strong>本地优先</strong>
+          <span>播放记录、歌单、设置和用户导入的扩展默认保存在本机。</span>
+        </li>
+        <li>
+          <strong>合法使用</strong>
+          <span>请确保本地文件、自定义接口和歌单来源合法，并尊重内容版权。</span>
+        </li>
+        <li>
+          <strong>开源许可</strong>
+          <span>本软件基于 lx-music-desktop 修改，上游代码依据 Apache License 2.0 授权。</span>
+        </li>
+      </ul>
+      <div :class="$style.legalLinks">
+        <button type="button" @click="openUrl('https://www.apache.org/licenses/LICENSE-2.0')">查看完整许可</button>
       </div>
+      <p :class="$style.note">继续使用即表示你同意遵守适用法律与开源许可。</p>
       <div v-if="!isAgreePact" :class="$style.btns">
-        <base-btn :class="$style.btn" @click="handleClose(true)">{{ $t('not_agree') }}</base-btn>
-        <base-btn :class="$style.btn" :disabled="!btnEnable" @click="handleClick">{{ $t('agree') }} {{ timeStr }}</base-btn>
+        <base-btn :class="$style.btn" @click="handleClose(true)">退出软件</base-btn>
+        <base-btn :class="$style.btn" :disabled="!btnEnable" @click="handleClick">同意并继续 {{ timeStr }}</base-btn>
       </div>
     </main>
   </material-modal>
@@ -30,6 +48,9 @@ import { isShowPact } from '@renderer/store'
 import { appSetting, saveAgreePact } from '@renderer/store/setting'
 import { computed } from '@common/utils/vueTools'
 import { BRAND } from '@common/brand'
+
+const PACT_WAIT_MS = 4000
+const TIMER_TICK_MS = 100
 
 export default {
   setup() {
@@ -44,6 +65,8 @@ export default {
   data() {
     return {
       time: 4,
+      timerId: null,
+      unlockAt: 0,
     }
   },
   computed: {
@@ -56,20 +79,27 @@ export default {
   },
   watch: {
     isAgreePact(n) {
-      if (n) return
+      if (n) {
+        this.clearTimer()
+        return
+      }
       this.time = 4
-      this.startTimeout()
+      this.startTimer()
     },
   },
   mounted() {
     this.$nextTick(() => {
       if (!this.isAgreePact) {
-        this.startTimeout()
+        this.startTimer()
       }
     })
   },
+  beforeUnmount() {
+    this.clearTimer()
+  },
   methods: {
     handleClick() {
+      this.clearTimer()
       saveAgreePact(true)
       if (BRAND.update.enabled) {
         window.setTimeout(() => {
@@ -87,10 +117,20 @@ export default {
     openUrl(url) {
       void openUrl(url)
     },
-    startTimeout() {
-      window.setTimeout(() => {
-        if (--this.time > 0) this.startTimeout()
-      }, 1e3)
+    startTimer() {
+      this.clearTimer()
+      this.unlockAt = Date.now() + PACT_WAIT_MS
+      this.time = Math.ceil(PACT_WAIT_MS / 1000)
+      this.timerId = window.setInterval(() => {
+        const remaining = Math.max(0, this.unlockAt - Date.now())
+        this.time = Math.ceil(remaining / 1000)
+        if (remaining == 0) this.clearTimer()
+      }, TIMER_TICK_MS)
+    },
+    clearTimer() {
+      if (this.timerId == null) return
+      window.clearInterval(this.timerId)
+      this.timerId = null
     },
   },
 }
@@ -101,46 +141,98 @@ export default {
 @import '@renderer/assets/styles/layout.less';
 
 .main {
-  padding: 15px 8px 12px;
-  min-width: 200px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 18px 22px 20px;
   min-height: 0;
   display: flex;
   flex-flow: column nowrap;
-  justify-content: center;
+
   h2 {
-    font-size: 16px;
+    font-size: 18px;
     color: var(--color-font);
     line-height: 1.3;
     text-align: center;
   }
 }
 
-.content {
-  flex: auto;
-  margin: 15px 0;
-  padding: 0 7px;
-  h3 {
-    font-weight: bold;
-    line-height: 2;
+.intro {
+  margin-top: 8px;
+  color: var(--color-font-label);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.summary {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+
+  li {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
   }
-  p {
-    line-height: 1.5;
+
+  strong {
+    color: var(--color-primary-dark-100);
     font-size: 14px;
-    text-align: justify;
+    line-height: 1.55;
   }
+
+  span {
+    color: var(--color-font);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+}
+
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 16px;
+
+  button {
+    border: none;
+    padding: 3px 0;
+    color: var(--color-primary-dark-100);
+    background: transparent;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:focus-visible {
+      border-radius: 3px;
+      outline: 2px solid var(--color-primary);
+      outline-offset: 3px;
+    }
+  }
+}
+
+.note {
+  margin-top: 12px;
+  color: var(--color-font-label);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .btns {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
 }
+
 .btn {
   display: block;
-  width: 48%;
-  &:last-child {
-    margin-bottom: 0;
-  }
+  width: 50%;
+  min-height: 44px;
 }
 
 

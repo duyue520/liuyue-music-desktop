@@ -16,6 +16,7 @@ import useSettingSync from './useSettingSync'
 import { useRouter } from '@common/utils/vueRouter'
 import handleListAutoUpdate from './listAutoUpdate'
 import { BRAND } from '@common/brand'
+import { normalizeRestoredRoute } from '@renderer/routerState'
 
 
 export default () => {
@@ -58,7 +59,7 @@ export default () => {
     }
 
     void getViewPrevState().then(state => {
-      void router.push({ path: state.url, query: state.query })
+      void router.push({ path: normalizeRestoredRoute(state.url), query: state.query })
     })
 
     // 初始化我的列表、下载列表等数据

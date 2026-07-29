@@ -17,6 +17,37 @@ const oldThemeMap = {
   9: 'happy_new_year',
 } as const
 
+const LOCAL_LIBRARY_PATH_LIMIT = 5000
+
+/** Keeps persisted renderer data small, plain, and safe to restore on startup. */
+export const normalizeLocalLibraryPaths = (value: unknown): string[] => {
+  if (!Array.isArray(value)) return []
+
+  const paths: string[] = []
+  const seen = new Set<string>()
+  for (const valuePath of value) {
+    if (typeof valuePath != 'string') continue
+
+    const parts: string[] = []
+    for (const part of valuePath.trim().replace(/\\/g, '/').split('/')) {
+      if (!part || part == '.') continue
+      if (part == '..') {
+        if (parts.length > 1 || (parts.length == 1 && !parts[0].endsWith(':'))) parts.pop()
+        continue
+      }
+      parts.push(part)
+    }
+    const path = parts.join('/')
+    const key = path.toLowerCase()
+    if (!path || seen.has(key)) continue
+
+    seen.add(key)
+    paths.push(path)
+    if (paths.length == LOCAL_LIBRARY_PATH_LIMIT) break
+  }
+  return paths
+}
+
 export default (setting: any): Partial<LX.AppSetting> => {
   setting = { ...setting }
 
@@ -139,6 +170,20 @@ export default (setting: any): Partial<LX.AppSetting> => {
     setting['sync.erver.port'] = setting['sync.port']
     setting.version = '2.1.0'
   }
+
+  if (compareVer(setting.version, '2.2.0') < 0) {
+    setting['common.windowBounds'] ??= null
+    setting['common.windowMaximized'] ??= false
+    setting['common.pactAcceptedAt'] ??= 0
+    setting.version = '2.2.0'
+  }
+
+  if (compareVer(setting.version, '2.3.0') < 0) {
+    setting['local.libraryPaths'] = normalizeLocalLibraryPaths(setting['local.libraryPaths'])
+    setting.version = '2.3.0'
+  }
+
+  setting['local.libraryPaths'] = normalizeLocalLibraryPaths(setting['local.libraryPaths'])
 
 
   return setting

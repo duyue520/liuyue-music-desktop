@@ -14,7 +14,7 @@ import createWorkers from './worker'
 import { migrateDBData } from './utils/migrate'
 import { setProxyByHost } from '@common/utils/request'
 import { BRAND } from '@common/brand'
-import { resolveE2EDataPath } from './utils/e2eDataPath'
+import { getRuntimeEnvironment, resolveE2EDataPath } from './utils/e2eDataPath'
 import { runMigrationWithSnapshot } from './modules/backup'
 import { setSafeModeReason } from './modules/safeMode/state'
 
@@ -131,7 +131,7 @@ export const applyElectronEnvParams = () => {
 
 export const setUserDataPath = () => {
   const e2eDataPath = resolveE2EDataPath({
-    environment: process.env,
+    environment: getRuntimeEnvironment(),
     argv: process.argv,
     temporaryRoot: os.tmpdir(),
   })

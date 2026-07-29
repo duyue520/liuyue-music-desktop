@@ -7,11 +7,30 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     {
+      path: '/home',
+      name: 'Home',
+      component: require('./views/Home/index.vue').default,
+      meta: {
+        name: 'Home',
+        nav: 'Home',
+      },
+    },
+    {
       path: '/search',
       name: 'Search',
       component: require('./views/Search/index.vue').default,
       meta: {
         name: 'Search',
+        nav: 'Search',
+      },
+    },
+    {
+      path: '/local',
+      name: 'Local',
+      component: require('./views/Local/index.vue').default,
+      meta: {
+        name: 'Local',
+        nav: 'Local',
       },
     },
     {
@@ -20,6 +39,7 @@ const router = createRouter({
       component: require('./views/songList/List/index.vue').default,
       meta: {
         name: 'SongList',
+        nav: 'Search',
       },
     },
     {
@@ -28,6 +48,7 @@ const router = createRouter({
       component: require('./views/songList/Detail/index.vue').default,
       meta: {
         name: 'SongList',
+        nav: 'Search',
       },
     },
     {
@@ -36,6 +57,7 @@ const router = createRouter({
       component: require('./views/Leaderboard/index.vue').default,
       meta: {
         name: 'Leaderboard',
+        nav: 'Home',
       },
     },
     {
@@ -44,6 +66,16 @@ const router = createRouter({
       component: require('./views/List/index.vue').default,
       meta: {
         name: 'List',
+        nav: 'List',
+      },
+    },
+    {
+      path: '/source-center',
+      name: 'SourceCenter',
+      component: require('./views/SourceCenter/index.vue').default,
+      meta: {
+        name: 'SourceCenter',
+        nav: 'SourceCenter',
       },
     },
     {
@@ -52,6 +84,7 @@ const router = createRouter({
       component: require('./views/Download/index.vue').default,
       meta: {
         name: 'Download',
+        nav: 'Download',
       },
     },
     {
@@ -60,9 +93,10 @@ const router = createRouter({
       component: require('./views/Setting/index.vue').default,
       meta: {
         name: 'Setting',
+        nav: 'Setting',
       },
     },
-    { path: '/:pathMatch(.*)*', redirect: '/search' },
+    { path: '/:pathMatch(.*)*', redirect: '/home' },
   ],
   linkActiveClass: 'active-link',
   linkExactActiveClass: 'exact-active-link',

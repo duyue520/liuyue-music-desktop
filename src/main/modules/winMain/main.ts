@@ -1,4 +1,4 @@
-import { BrowserWindow, dialog, session } from 'electron'
+import { BrowserWindow, dialog, screen, session } from 'electron'
 import path from 'node:path'
 import { createTaskBarButtons, getWindowSizeInfo } from './utils'
 import { getPlatform, isLinux, isWin } from '@common/utils'
@@ -6,13 +6,47 @@ import { getProxy, openDevTools as handleOpenDevTools } from '@main/utils'
 import { mainSend } from '@common/mainIpc'
 import { sendFocus, sendTaskbarButtonClick } from './rendererEvent'
 import { encodePath } from '@common/utils/electron'
+import {
+  MIN_WINDOW_HEIGHT,
+  MIN_WINDOW_WIDTH,
+  normalizeWindowBounds,
+  parseWindowBounds,
+  serializeWindowBounds,
+} from './windowBounds'
 
 let browserWindow: Electron.BrowserWindow | null = null
+let windowStateTimer: NodeJS.Timeout | null = null
+
+const clearWindowStateTimer = () => {
+  if (!windowStateTimer) return
+  clearTimeout(windowStateTimer)
+  windowStateTimer = null
+}
+
+const persistWindowState = () => {
+  clearWindowStateTimer()
+  if (!browserWindow || browserWindow.isDestroyed()) return
+
+  const isMaximized = browserWindow.isMaximized()
+  const setting: Partial<LX.AppSetting> = {
+    'common.windowMaximized': isMaximized,
+  }
+  if (!isMaximized && !browserWindow.isFullScreen()) {
+    setting['common.windowBounds'] = serializeWindowBounds(browserWindow.getBounds())
+  }
+  global.lx.event_app.update_config(setting)
+}
+
+const scheduleWindowStatePersist = () => {
+  clearWindowStateTimer()
+  windowStateTimer = setTimeout(persistWindowState, 250)
+}
 
 const winEvent = () => {
   if (!browserWindow) return
 
   browserWindow.on('close', event => {
+    persistWindowState()
     if (global.lx.isSkipTrayQuit || !global.lx.appSetting['tray.enable']) {
       browserWindow!.setProgressBar(-1)
       // global.lx.mainWindowClosed = true
@@ -25,6 +59,7 @@ const winEvent = () => {
   })
 
   browserWindow.on('closed', () => {
+    clearWindowStateTimer()
     // global.lx.mainWindowClosed = true
     browserWindow = null
   })
@@ -58,12 +93,24 @@ const winEvent = () => {
   browserWindow.on('hide', () => {
     global.lx.event_app.main_window_hide()
   })
+
+  browserWindow.on('resize', scheduleWindowStatePersist)
+  browserWindow.on('move', scheduleWindowStatePersist)
+  browserWindow.on('maximize', persistWindowState)
+  browserWindow.on('unmaximize', scheduleWindowStatePersist)
 }
 
 
 export const createWindow = () => {
   closeWindow()
   const windowSizeInfo = getWindowSizeInfo(global.lx.appSetting['common.windowSizeId'])
+  const savedBounds = parseWindowBounds(global.lx.appSetting['common.windowBounds'])
+  const windowBounds = normalizeWindowBounds(savedBounds ?? {
+    x: Number.NaN,
+    y: Number.NaN,
+    width: windowSizeInfo.width,
+    height: windowSizeInfo.height,
+  }, screen.getAllDisplays())
 
   const { shouldUseDarkColors, theme } = global.lx.theme
   const ses = session.fromPartition('persist:win-main')
@@ -74,16 +121,20 @@ export const createWindow = () => {
    * Initial window options
    */
   const options: Electron.BrowserWindowConstructorOptions = {
-    height: windowSizeInfo.height,
+    x: windowBounds.x,
+    y: windowBounds.y,
+    height: windowBounds.height,
     useContentSize: true,
-    width: windowSizeInfo.width,
+    width: windowBounds.width,
+    minWidth: MIN_WINDOW_WIDTH,
+    minHeight: MIN_WINDOW_HEIGHT,
     frame: false,
     transparent: !global.envParams.cmdParams.dt,
     hasShadow: global.envParams.cmdParams.dt,
     // enableRemoteModule: false,
     // icon: join(global.__static, isWin ? 'icons/256x256.ico' : 'icons/512x512.png'),
-    resizable: false,
-    maximizable: false,
+    resizable: true,
+    maximizable: true,
     fullscreenable: true,
     roundedCorners: global.envParams.cmdParams.dt,
     show: false,
@@ -95,7 +146,7 @@ export const createWindow = () => {
       nodeIntegration: true,
       sandbox: false,
       enableWebSQL: false,
-      webgl: false,
+      webgl: true,
       spellcheck: false, // 禁用拼写检查器
     },
   }
@@ -105,6 +156,10 @@ export const createWindow = () => {
     if (isLinux) options.resizable = true
   }
   browserWindow = new BrowserWindow(options)
+  if (
+    global.lx.appSetting['common.windowMaximized'] &&
+    !global.lx.appSetting['common.startInFullscreen']
+  ) browserWindow.maximize()
 
   const winURL = process.env.NODE_ENV !== 'production' ? 'http://localhost:9080' : `file://${path.join(encodePath(__dirname), 'index.html')}`
   void browserWindow.loadURL(winURL + `?os=${getPlatform()}&dt=${global.envParams.cmdParams.dt}&dark=${shouldUseDarkColors}&theme=${encodeURIComponent(JSON.stringify(theme))}`)
@@ -181,6 +236,13 @@ export const unmaximize = () => {
   if (!browserWindow) return
   browserWindow.unmaximize()
 }
+export const toggleMaximize = () => {
+  if (!browserWindow) return false
+  const shouldMaximize = !browserWindow.isMaximized()
+  if (shouldMaximize) browserWindow.maximize()
+  else browserWindow.unmaximize()
+  return shouldMaximize
+}
 export const toggleHide = () => {
   if (!browserWindow) return
   browserWindow.isVisible()
@@ -230,11 +292,11 @@ export const setFullScreen = (isFullscreen: boolean): boolean => {
   if (!browserWindow) return false
   if (isLinux) { // linux 需要先设置为可调整窗口大小才能全屏
     if (isFullscreen) {
-      browserWindow.setResizable(isFullscreen)
-      browserWindow.setFullScreen(isFullscreen)
+      browserWindow.setResizable(true)
+      browserWindow.setFullScreen(true)
     } else {
-      browserWindow.setFullScreen(isFullscreen)
-      browserWindow.setResizable(isFullscreen)
+      browserWindow.setFullScreen(false)
+      browserWindow.setResizable(true)
     }
   } else {
     browserWindow.setFullScreen(isFullscreen)

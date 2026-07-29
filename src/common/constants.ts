@@ -68,7 +68,7 @@ export const DEFAULT_SETTING = {
   },
 
   viewPrevState: {
-    url: '/search',
+    url: '/home',
     query: {},
   },
 }

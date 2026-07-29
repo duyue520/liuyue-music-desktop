@@ -3,6 +3,16 @@
     <div :class="$style.header">
       <base-tab v-model="activeTab" :class="$style.tab" :list="tabs" />
     </div>
+    <div v-if="!downloadEnabled" :class="$style.disabledNotice" role="status">
+      <div :class="$style.disabledText">
+        <svg-icon name="nav-download" />
+        <div>
+          <strong>下载功能尚未开启</strong>
+          <span>开启后，下载任务会继续保存在本机。</span>
+        </div>
+      </div>
+      <button type="button" @click="handleOpenDownloadSetting">前往设置</button>
+    </div>
     <div :class="$style.content">
       <div class="thead" :class="$style.thead">
         <table>
@@ -70,7 +80,8 @@
 <script>
 // import { checkPath, openDirInExplorer, openUrl } from '@common/utils/electron'
 
-import { ref } from '@common/utils/vueTools'
+import { computed, ref } from '@common/utils/vueTools'
+import { useRouter } from '@common/utils/vueRouter'
 import useListInfo from './useListInfo'
 import useList from './useList'
 import useTab from './useTab'
@@ -85,7 +96,12 @@ import { formatMusicName } from '@renderer/utils'
 export default {
   name: 'Download',
   setup() {
+    const router = useRouter()
     const listRef = ref()
+    const downloadEnabled = computed(() => appSetting['download.enable'])
+    const handleOpenDownloadSetting = () => {
+      void router.push({ path: '/setting' })
+    }
     const { tabs, activeTab } = useTab()
 
     const {
@@ -212,6 +228,7 @@ export default {
     return {
       listRef,
       list,
+      downloadEnabled,
       downloadStatus,
       rightClickSelectedIndex,
       dom_listContent,
@@ -235,6 +252,7 @@ export default {
       handleListItemRightClick,
       handleMenuClick,
       handleListBtnClick,
+      handleOpenDownloadSetting,
 
       getName,
       getTypeName,
@@ -257,6 +275,75 @@ export default {
     &.active {
       color: var(--color-button-font);
     }
+  }
+}
+
+.disabledNotice {
+  display: flex;
+  min-height: 54px;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 16px 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-primary-light-400-alpha-700);
+  border-radius: 6px;
+  background: var(--color-primary-light-500-alpha-300);
+
+  button {
+    flex: none;
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--color-primary);
+    color: var(--color-primary-dark-1000);
+    cursor: pointer;
+    font-size: 12px;
+    transition: filter @transition-fast, transform @transition-fast;
+
+    &:hover {
+      filter: brightness(1.06);
+    }
+
+    &:active {
+      transform: scale(.97);
+    }
+  }
+}
+
+.disabledText {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+
+  > :global(.svg-icon) {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    color: var(--color-primary);
+  }
+
+  div {
+    display: flex;
+    min-width: 0;
+    flex-flow: column nowrap;
+    gap: 2px;
+  }
+
+  strong {
+    font-size: 13px;
+  }
+
+  span {
+    overflow: hidden;
+    color: var(--color-font-label);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 .num {

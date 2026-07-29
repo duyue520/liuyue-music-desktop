@@ -1,10 +1,25 @@
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { resolveE2EDataPath } from '@main/utils/e2eDataPath'
+import {
+  getRuntimeEnvironment,
+  resolveE2EDataPath,
+} from '@main/utils/e2eDataPath'
 
 const temporaryRoot = resolve('C:/Users/test/AppData/Local/Temp')
 
 describe('E2E user data isolation', () => {
+  it('reads environment values from the live Node process', () => {
+    const previousValue = process.env.LIUYUE_E2E
+    process.env.LIUYUE_E2E = 'runtime-check'
+
+    try {
+      expect(getRuntimeEnvironment().LIUYUE_E2E).toBe('runtime-check')
+    } finally {
+      if (previousValue == null) delete process.env.LIUYUE_E2E
+      else process.env.LIUYUE_E2E = previousValue
+    }
+  })
+
   it('requires both the environment marker and explicit launch argument', () => {
     const target = resolve(temporaryRoot, 'liuyue-e2e/session-a')
 

@@ -120,7 +120,7 @@ export default {
         minWindow()
       },
       max() {
-        maxWindow()
+        void maxWindow()
       },
       close() {
         closeWindow()

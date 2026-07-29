@@ -14,6 +14,16 @@ declare global {
       'common.windowSizeId': number
 
       /**
+       * 主窗口边界的 JSON 快照
+       */
+      'common.windowBounds': string | null
+
+      /**
+       * 主窗口是否处于最大化状态
+       */
+      'common.windowMaximized': boolean
+
+      /**
        * 窗口大小id
        */
       'common.fontSize': number
@@ -59,6 +69,11 @@ declare global {
       'common.isAgreePact': boolean
 
       /**
+       * 首次使用须知接受时间
+       */
+      'common.pactAcceptedAt': number
+
+      /**
        * 控制按钮位置，左边、右边
        */
       'common.controlBtnPosition': 'left' | 'right'
@@ -82,6 +97,15 @@ declare global {
        * 更新版本后是否显示变更日志
        */
       'common.showChangeLog': boolean
+
+      /** 最近由用户手动选择的本地扫描位置，最多保留 8 个 */
+      'local.recentPaths': string[]
+
+      /** 本地文件上一次扫描完成的时间戳 */
+      'local.lastScanAt': number
+
+      /** 已完成扫描并可在本地库中恢复的音频文件路径，最多保留 5000 条 */
+      'local.libraryPaths': string[]
 
       /**
        * 启动时自动播放歌曲

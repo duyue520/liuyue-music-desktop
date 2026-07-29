@@ -1,7 +1,10 @@
 <template>
   <div :class="[$style.aside, { [$style.fullscreen]: isFullscreen }]">
     <ControlBtns v-if="appSetting['common.controlBtnPosition'] == 'left'" />
-    <div v-else :class="$style.logo">流月</div>
+    <div :class="$style.brand">
+      <span :class="$style.brandMark"><svg-icon name="music" /></span>
+      <span :class="$style.brandName">流月</span>
+    </div>
     <NavBar />
   </div>
 </template>
@@ -33,24 +36,42 @@ import NavBar from './NavBar.vue'
 
   &.fullscreen {
     -webkit-app-region: no-drag;
-    .logo {
+    .brand {
       display: none;
     }
   }
 }
 
-.logo {
+.brand {
   box-sizing: border-box;
-  padding: 0 13%;
-  height: 50px;
+  display: flex;
+  height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   color: var(--color-nav-font);
-  opacity: .8;
   flex: none;
-  text-align: center;
-  line-height: 50px;
-  font-weight: bold;
-  letter-spacing: 0;
-  // -webkit-app-region: no-drag;
+}
+
+.brandMark {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--color-primary-light-300-alpha-700);
+  color: var(--color-primary-dark-100);
+
+  :global(.svg-icon) {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.brandName {
+  font-size: 13px;
+  font-weight: 700;
 }
 
 </style>
