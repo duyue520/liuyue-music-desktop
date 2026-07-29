@@ -27,16 +27,16 @@
         <div :class="$style.prices">
           <div>
             <span>{{ $t('membership__first_month_price') }}</span>
-            <strong>¥3.9</strong>
+            <strong>{{ $t('membership__first_month_amount') }}</strong>
           </div>
           <div>
             <span>{{ $t('membership__monthly_price') }}</span>
-            <strong>¥4.9</strong>
+            <strong>{{ $t('membership__monthly_amount') }}</strong>
           </div>
         </div>
         <p :class="$style.note">{{ $t('membership__benefits_notice') }}</p>
-        <base-btn @click="showManualNotice">{{ $t('membership__activate_action') }}</base-btn>
-        <p v-if="notice" :class="$style.actionNotice" role="status">{{ notice }}</p>
+        <base-btn disabled>{{ $t('membership__activate_action') }}</base-btn>
+        <p :class="$style.actionNotice" role="status">{{ $t('membership__service_unconfigured_desc') }}</p>
       </section>
 
       <section :class="[$style.card, $style.payment]">
@@ -64,13 +64,9 @@
         <div :class="$style.cardHead">
           <div>
             <span :class="$style.kicker">{{ $t('membership__account_title') }}</span>
-            <h2>{{ $t('membership__liupai_id') }}</h2>
+            <h2>{{ $t('membership__account_unavailable') }}</h2>
           </div>
           <span :class="$style.statePill">{{ $t('membership__state_unconfigured') }}</span>
-        </div>
-        <div :class="$style.idRow">
-          <code>LP-••••-••••</code>
-          <base-btn min disabled>{{ $t('membership__copy') }}</base-btn>
         </div>
 
         <div :class="$style.formBlock">
@@ -85,14 +81,6 @@
             <base-btn disabled>{{ $t('membership__redeem_action') }}</base-btn>
           </div>
           <span>{{ $t('membership__redeem_unavailable') }}</span>
-        </div>
-
-        <div :class="$style.devices">
-          <div>
-            <strong>{{ $t('membership__devices_title') }}</strong>
-            <span>{{ $t('membership__devices_limit') }}</span>
-          </div>
-          <span :class="$style.deviceState">{{ $t('membership__devices_unavailable') }}</span>
         </div>
       </section>
     </main>
@@ -113,7 +101,6 @@ export default {
     const t = useI18n()
     const paymentChannel = ref<PaymentChannel>('wechat')
     const activationCode = ref('')
-    const notice = ref('')
     const paymentTabs = computed(() => [
       { id: 'wechat', label: t('membership__payment_wechat') },
       { id: 'alipay', label: t('membership__payment_alipay') },
@@ -123,18 +110,12 @@ export default {
       ? t('membership__payment_wechat')
       : t('membership__payment_alipay'))
 
-    const showManualNotice = () => {
-      notice.value = t('membership__manual_notice')
-    }
-
     return {
       activationCode,
-      notice,
       paymentAssetUrl,
       paymentChannel,
       paymentLabel,
       paymentTabs,
-      showManualNotice,
     }
   },
 }
@@ -334,23 +315,6 @@ export default {
   }
 }
 
-.idRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px;
-  border-radius: 6px;
-  background: var(--color-primary-background);
-
-  code {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 16px;
-    text-overflow: ellipsis;
-  }
-}
-
 .formBlock {
   margin-top: 14px;
 
@@ -381,31 +345,6 @@ export default {
     box-sizing: border-box;
     width: 100%;
   }
-}
-
-.devices {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-primary-alpha-200);
-  font-size: 12px;
-
-  > div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  span {
-    color: var(--color-font-label);
-  }
-}
-
-.deviceState {
-  flex: none;
 }
 
 @media (max-width: 980px) {

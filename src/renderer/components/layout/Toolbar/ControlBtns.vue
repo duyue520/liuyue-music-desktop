@@ -5,6 +5,11 @@
         <use xlink:href="#icon-window-minimize-2" />
       </svg>
     </button>
+    <button type="button" :class="[$style.btn, $style.fullscreen]" :aria-label="$t('fullscreen_enter')" ignore-tip :title="$t('fullscreen_enter')" @click="toggleMainWindowFullscreen">
+      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%" viewBox="0 0 24 24" space="preserve">
+        <use xlink:href="#icon-fullscreen" />
+      </svg>
+    </button>
     <button type="button" :class="[$style.btn, $style.close]" :aria-label="$t('close')" ignore-tip :title="$t('close')" @click="closeWindow">
       <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%" viewBox="0 0 24 24" space="preserve">
         <use xlink:href="#icon-window-close-2" />
@@ -15,6 +20,7 @@
 
 <script setup>
 import { minWindow, closeWindow } from '@renderer/utils/ipc'
+import { toggleMainWindowFullscreen } from '@renderer/utils/fullscreen'
 import { onMounted, onBeforeUnmount, ref, useCssModule } from '@common/utils/vueTools'
 // import { getRandom } from '../../utils'
 import { isFullscreen } from '@renderer/store'

@@ -27,4 +27,14 @@ describe('membership UI contract', () => {
     const service = readSource('src/renderer/services/membership/index.ts')
     expect(service).not.toMatch(/usePlayer|playMusic|musicSdk|musicUrl|@renderer\/core\/usePlay/i)
   })
+
+  it('does not simulate account, purchase, redemption, or entitlement', () => {
+    const page = readSource('src/renderer/views/Membership/index.vue')
+
+    expect(page).not.toContain('LP-')
+    expect(page).not.toContain('showManualNotice')
+    expect(page).toContain(':disabled="true"')
+    expect(page).toContain('membership__account_unavailable')
+    expect(page).toContain('membership__service_unconfigured')
+  })
 })
