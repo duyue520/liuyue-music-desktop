@@ -11,6 +11,7 @@ describe('visible product branding', () => {
 
     expect(aside).toContain('流拍')
     expect(toolbar).toContain('流拍')
+    expect(toolbar).toContain("$t('search__welcome')")
     expect(`${aside}\n${toolbar}`).not.toContain('L X')
   })
 

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const themes = JSON.parse(fs.readFileSync(path.join(projectRoot, 'src/common/theme/index.json'), 'utf8'))
+const defaultSetting = fs.readFileSync(path.join(projectRoot, 'src/common/defaultSetting.ts'), 'utf8')
 
 const legacyThemeIds = [
   'green',
@@ -49,4 +50,10 @@ test('registers every original liupai theme and its background asset', () => {
       `missing background asset: ${fileName}`,
     )
   }
+})
+
+test('uses original liupai themes for new installations', () => {
+  assert.match(defaultSetting, /'theme\.id': 'liupai_star_meeting'/)
+  assert.match(defaultSetting, /'theme\.lightId': 'liupai_rain_clear'/)
+  assert.match(defaultSetting, /'theme\.darkId': 'liupai_star_meeting'/)
 })

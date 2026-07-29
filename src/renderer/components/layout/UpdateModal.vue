@@ -23,8 +23,9 @@ material-modal(:show="versionInfo.showModal" max-width="60%" @close="handleClose
             base-btn(min aria-label="点击打开" @click="handleOpenUrl(releaseUrl)") 打开流拍发布页
     div(:class="$style.footer")
       div(:class="$style.btns")
-        base-btn(v-if="versionInfo.status == 'error'" :class="$style.btn2" @click="handleCheckUpdate") 重新检查更新
-        base-btn(v-else :class="$style.btn2" disabled) 检查更新中...
+        template(v-if="updateEnabled")
+          base-btn(v-if="versionInfo.status == 'error'" :class="$style.btn2" @click="handleCheckUpdate") 重新检查更新
+          base-btn(v-else :class="$style.btn2" disabled) 检查更新中...
         base-btn(:disabled="disabledIgnoreFailBtn" :class="$style.btn2" @click="handleIgnoreFailTipClick") 一个星期内不再提醒
   main(v-else-if="versionInfo.status == 'downloaded'" :class="$style.main")
     h2 🚀程序更新🚀
@@ -92,6 +93,7 @@ export default {
     return {
       versionInfo,
       releaseUrl: BRAND.update.releasesUrl,
+      updateEnabled: BRAND.update.enabled,
     }
   },
   data() {

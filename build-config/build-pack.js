@@ -23,6 +23,7 @@ const githubPublish = githubOwner && githubRepo
 const options = {
   appId: brand.appId,
   productName: brand.productName,
+  npmRebuild: false,
   beforePack,
   afterPack,
   protocols: {
@@ -86,7 +87,7 @@ const winOptions = {
  */
 const linuxOptions = {
   linux: {
-    maintainer: 'lyswhut <lyswhut@qq.com>',
+    maintainer: packageInfo.author.name,
     // artifactName: '${productName}-${version}.${env.ARCH}.${ext}',
     icon: './resources/icons',
     category: 'Utility;AudioVideo;Audio;Player;Music;',

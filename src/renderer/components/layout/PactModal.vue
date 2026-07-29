@@ -36,6 +36,7 @@ import { openUrl } from '@common/utils/electron'
 import { isShowPact } from '@renderer/store'
 import { appSetting, saveAgreePact } from '@renderer/store/setting'
 import { computed } from '@common/utils/vueTools'
+import { BRAND } from '@common/brand'
 
 export default {
   setup() {
@@ -77,7 +78,11 @@ export default {
   methods: {
     handleClick() {
       saveAgreePact(true)
-      window.setTimeout(checkUpdate, 2e3)
+      if (BRAND.update.enabled) {
+        window.setTimeout(() => {
+          checkUpdate()
+        }, 2e3)
+      }
     },
     handleClose(isExit) {
       if (isExit) {

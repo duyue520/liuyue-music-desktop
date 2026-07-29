@@ -19,4 +19,15 @@ describe('Liupai update configuration', () => {
     expect(updateService).not.toMatch(/lyswhut|lx-music-desktop-version-info|stsky|gitee\.com/i)
     expect(updateModal).not.toMatch(/github\.com\/lyswhut|lyswhut\.github\.io/i)
   })
+
+  it('guards startup and agreement update checks with the configured channel', () => {
+    const appStartup = readSource('src/renderer/core/useApp/index.ts')
+    const pactModal = readSource('src/renderer/components/layout/PactModal.vue')
+    const updateModal = readSource('src/renderer/components/layout/UpdateModal.vue')
+
+    expect(appStartup).toContain('BRAND.update.enabled')
+    expect(pactModal).toContain('BRAND.update.enabled')
+    expect(pactModal).not.toContain('window.setTimeout(checkUpdate')
+    expect(updateModal).toContain('v-if="updateEnabled"')
+  })
 })
