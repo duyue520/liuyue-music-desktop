@@ -1,29 +1,29 @@
-# Liuyue Brand And Repository Design
+# 流月品牌与仓库规格
 
-## Goal
+## 目标
 
-Rename the current Liupai release identity to Liuyue and prepare one owned GitHub repository target without publishing code or releases yet.
+将当前“流拍”首版改名为“流月”，并准备一个自有 GitHub 仓库目标；本次不发布代码或安装包。
 
-## Canonical Names
+## 统一名称
 
-- Product name (Chinese): `流月`
-- Product name (English): `Liuyue Music`
-- GitHub owner: `duyue520`
-- GitHub repository: `liuyue-music-desktop`
-- Package/product identifier: `liuyue`
-- Application identifier: `cn.liuyue.music.desktop`
-- Custom protocol: `liuyue`
+- 软件中文名：`流月`
+- 软件英文展示名：`Liuyue Music`
+- GitHub 账号：`duyue520`
+- GitHub 仓库：`liuyue-music-desktop`
+- 软件包与安装包标识：`liuyue`
+- 应用标识：`cn.liuyue.music.desktop`
+- 自定义链接协议：`liuyue`
 
-## Scope
+## 改动范围
 
-Update visible branding, package/build identifiers, generated artifact names, legal product references, and the owned update/publish configuration to use the canonical names. Preserve upstream Apache-2.0 attribution and third-party notices.
+更新软件可见名称、软件包与打包标识、生成的安装包名称、法律页面中的产品名称，以及自有更新和发布配置中的仓库目标。继续保留上游 Apache-2.0 授权声明和第三方许可证。
 
-Do not create the GitHub repository, push source code, publish releases, enable automatic updates, connect payments, or change music content behavior in this task.
+本次不创建 GitHub 仓库、不推送源码、不发布版本、不启用自动更新、不接入支付，也不改变音乐内容和音乐来源逻辑。
 
-## Release Safety
+## 发布安全
 
-The updater remains disabled until an owned release endpoint is explicitly configured. Packaging may use `duyue520/liuyue-music-desktop` only when the existing release environment variables are supplied.
+在明确配置自有发布地址前，自动更新继续保持关闭。只有提供现有的发布环境变量时，打包才可以使用 `duyue520/liuyue-music-desktop` 作为发布目标。
 
-## Verification
+## 验证
 
-Add/adjust focused tests for the canonical identifiers and updater safety. Run the relevant tests, lint, build, and Windows package commands before delivering updated artifacts.
+为统一标识和更新安全补充或调整针对性测试，运行相关测试、代码检查、构建和 Windows 安装包打包后再交付新成品。
