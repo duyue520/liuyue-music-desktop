@@ -8,11 +8,6 @@
     "appId": "cn.liuyue.music.desktop",
     "protocol": "liuyue",
     "tagline": "跟着节拍，发现新鲜",
-    "pricing": {
-      "trialDays": 3,
-      "firstMonth": 3.9,
-      "monthly": 4.9
-    },
     "update": {
       "enabled": false,
       "versionUrl": "",

@@ -1,12 +1,12 @@
 流月桌面客户端
-Copyright 2026 流月软件运营者
+Copyright 2026 流月项目贡献者
 
 本产品包含对 lx-music-desktop 的修改和扩展。
 上游项目：https://github.com/lyswhut/lx-music-desktop
 上游项目依据 Apache License, Version 2.0 授权。
 
-“流月”名称、流月图标、原创主题、会员系统、运营台及其他明确标注的
-新增内容，其相应权利归流月软件运营者或各自权利人所有。
+本发行版包含流月项目新增的品牌适配、界面、主题、数据保护、本地音乐体验
+和打包配置。除文件另有明确说明外，仓库代码依据 LICENSE 所示许可证发布。
 
-本声明不改变 Apache License, Version 2.0 对上游代码授予的任何权利，
-也不表示上游作者认可、赞助或参与流月的商业运营。
+本声明不改变 Apache License, Version 2.0 对上游代码授予的任何权利，也不
+表示上游作者认可、赞助或参与流月项目。

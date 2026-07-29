@@ -55,14 +55,6 @@ const router = createRouter({
       },
     },
     {
-      path: '/membership',
-      name: 'Membership',
-      component: require('./views/Membership/index.vue').default,
-      meta: {
-        name: 'Membership',
-      },
-    },
-    {
       path: '/setting',
       name: 'Setting',
       component: require('./views/Setting/index.vue').default,

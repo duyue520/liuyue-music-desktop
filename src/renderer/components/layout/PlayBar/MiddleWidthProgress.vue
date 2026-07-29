@@ -4,7 +4,7 @@
       <img v-if="musicInfo.pic" :src="musicInfo.pic" decoding="async" @error="imgError">
       <div v-else :class="$style.emptyPic" aria-hidden="true">
         <svg viewBox="0 0 24 24">
-          <use xlink:href="#icon-liupai-membership" />
+          <use xlink:href="#icon-music" />
         </svg>
       </div>
     </div>

@@ -58,7 +58,6 @@ const options = {
     './licenses',
     './LICENSE',
     './NOTICE',
-    './resources/payment',
   ],
   ...(githubPublish ? { publish: githubPublish } : {}),
 }
