@@ -7,6 +7,6 @@ export const setMainWindowFullscreen = async(value: boolean): Promise<boolean> =
   return fullscreen
 }
 
-export const toggleMainWindowFullscreen = () => {
+export const toggleMainWindowFullscreen = async() => {
   return setMainWindowFullscreen(!isFullscreen.value)
 }
