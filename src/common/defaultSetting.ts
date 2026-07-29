@@ -20,7 +20,7 @@ const defaultSetting: LX.AppSetting = {
   'common.controlBtnPosition': isMac ? 'left' : 'right',
   'common.playBarProgressStyle': 'mini',
   'common.transparentWindow': !isMac,
-  'common.tryAutoUpdate': true,
+  'common.tryAutoUpdate': false,
   'common.showChangeLog': true,
 
   'player.startupAutoPlay': false,
@@ -168,4 +168,3 @@ if (new Date().getMonth() < 2) {
 
 
 export default defaultSetting
-

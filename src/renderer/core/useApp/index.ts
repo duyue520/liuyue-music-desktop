@@ -15,6 +15,7 @@ import usePlayer from './usePlayer'
 import useSettingSync from './useSettingSync'
 import { useRouter } from '@common/utils/vueRouter'
 import handleListAutoUpdate from './listAutoUpdate'
+import { BRAND } from '@common/brand'
 
 
 export default () => {
@@ -71,7 +72,7 @@ export default () => {
       sendInited()
 
       handleListAutoUpdate()
-      if (window.lx.isProd && appSetting['common.isAgreePact']) checkUpdate()
+      if (BRAND.update.enabled && window.lx.isProd && appSetting['common.isAgreePact']) checkUpdate()
     })
   })
 }

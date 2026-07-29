@@ -1,8 +1,9 @@
 <template lang="pug">
 dt#update {{ $t('setting__update') }}
 dd
-  .gap-top
+  .gap-top(v-if="updateEnabled")
     base-checkbox(id="setting__update_tryAutoUpdate" :model-value="appSetting['common.tryAutoUpdate']" :label="$t('setting__update_try_auto_update')" @update:model-value="updateSetting({'common.tryAutoUpdate': $event})")
+  .p.small.gap-top(v-else) {{ $t('setting__update_unconfigured') }}
   .gap-top
     base-checkbox(id="setting__update_showChangeLog" :model-value="appSetting['common.showChangeLog']" :label="$t('setting__update_show_change_log')" @update:model-value="updateSetting({'common.showChangeLog': $event})")
   .gap-top
@@ -39,6 +40,7 @@ import { dateFormat, sizeFormate } from '@common/utils/common'
 import { openDevTools } from '@renderer/utils/ipc'
 import { useI18n } from '@renderer/plugins/i18n'
 import { appSetting, updateSetting } from '@renderer/store/setting'
+import { BRAND } from '@common/brand'
 
 export default {
   name: 'SettingUpdate',
@@ -85,6 +87,7 @@ export default {
       updateSetting,
       commit_id,
       commit_date,
+      updateEnabled: BRAND.update.enabled,
     }
   },
 }

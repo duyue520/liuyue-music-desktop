@@ -3,6 +3,7 @@ import { log, isWin } from '@common/utils'
 import { mainOn } from '@common/mainIpc'
 import { isExistWindow, sendEvent } from './index'
 import { WIN_MAIN_RENDERER_EVENT_NAME } from '@common/ipcNames'
+import { BRAND } from '@common/brand'
 
 autoUpdater.logger = log
 autoUpdater.autoDownload = false
@@ -124,6 +125,11 @@ export default () => {
 }
 
 const checkUpdate = () => {
+  if (!BRAND.update.enabled) {
+    handleSendEvent({ type: WIN_MAIN_RENDERER_EVENT_NAME.update_error, info: 'unconfigured' })
+    return
+  }
+
   // if (!isFirstCheckedUpdate) {
   //   if (waitEvent.length) {
   //     waitEvent.forEach((event, index) => {

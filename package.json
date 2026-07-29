@@ -1,6 +1,6 @@
 {
   "name": "liupai-desktop",
-  "version": "2.12.2",
+  "version": "0.1.0",
   "description": "流拍桌面音乐工具",
   "liupai": {
     "name": "流拍",
@@ -12,6 +12,11 @@
       "trialDays": 3,
       "firstMonth": 3.9,
       "monthly": 4.9
+    },
+    "update": {
+      "enabled": false,
+      "versionUrl": "",
+      "releasesUrl": ""
     }
   },
   "main": "./dist/main.js",
@@ -102,24 +107,15 @@
       "CFBundleName": "流拍"
     }
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/lyswhut/lx-music-desktop.git"
-  },
   "keywords": [
     "music-player",
     "electron-app",
     "vuejs3"
   ],
   "author": {
-    "name": "lyswhut",
-    "email": "lyswhut@qq.com"
+    "name": "流拍软件运营者"
   },
   "license": "Apache-2.0",
-  "bugs": {
-    "url": "https://github.com/lyswhut/lx-music-desktop/issues"
-  },
-  "homepage": "https://github.com/lyswhut/lx-music-desktop#readme",
   "devDependencies": {
     "@tsconfig/recommended": "^1.0.13",
     "@types/better-sqlite3": "^7.6.13",

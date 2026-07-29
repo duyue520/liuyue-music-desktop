@@ -1,7 +1,7 @@
 <template>
   <div :class="[$style.toolbar, { [$style.fullscreen]: isFullscreen }, appSetting['common.controlBtnPosition'] == 'left' ? $style.controlBtnLeft : $style.controlBtnRight]">
     <SearchInput />
-    <div v-if="appSetting['common.controlBtnPosition'] == 'left'" :class="$style.logo">L X</div>
+    <div v-if="appSetting['common.controlBtnPosition'] == 'left'" :class="$style.logo">流拍</div>
     <ControlBtns v-else />
   </div>
 </template>
@@ -53,6 +53,7 @@ import SearchInput from './SearchInput.vue'
   text-align: center;
   line-height: @height-toolbar;
   font-weight: bold;
+  letter-spacing: 0;
   // -webkit-app-region: no-drag;
 }
 

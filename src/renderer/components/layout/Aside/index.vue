@@ -1,7 +1,7 @@
 <template>
   <div :class="[$style.aside, { [$style.fullscreen]: isFullscreen }]">
     <ControlBtns v-if="appSetting['common.controlBtnPosition'] == 'left'" />
-    <div v-else :class="$style.logo">L X</div>
+    <div v-else :class="$style.logo">流拍</div>
     <NavBar />
   </div>
 </template>
@@ -49,6 +49,7 @@ import NavBar from './NavBar.vue'
   text-align: center;
   line-height: 50px;
   font-weight: bold;
+  letter-spacing: 0;
   // -webkit-app-region: no-drag;
 }
 
