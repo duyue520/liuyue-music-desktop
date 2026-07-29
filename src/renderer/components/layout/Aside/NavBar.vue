@@ -74,6 +74,15 @@ export default {
           name: 'Download',
         },
         {
+          to: '/membership',
+          tips: t('membership'),
+          icon: '#icon-liupai-membership',
+          iconSize: '0 0 24 24',
+          size,
+          enable: true,
+          name: 'Membership',
+        },
+        {
           to: '/setting',
           tips: t('setting'),
           icon: '#icon-setting',
