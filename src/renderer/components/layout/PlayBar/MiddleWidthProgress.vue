@@ -2,7 +2,11 @@
   <div :class="$style.player">
     <div :class="$style.picContent" :aria-label="$t('player__pic_tip')" @contextmenu="handleToMusicLocation" @click="showPlayerDetail">
       <img v-if="musicInfo.pic" :src="musicInfo.pic" decoding="async" @error="imgError">
-      <div v-else :class="$style.emptyPic">L<span>X</span></div>
+      <div v-else :class="$style.emptyPic" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <use xlink:href="#icon-liupai-membership" />
+        </svg>
+      </div>
     </div>
     <div :class="$style.infoContent">
       <div :class="$style.title" :aria-label="title + $t('copy_tip')" @click="handleCopy(title)">
@@ -220,11 +224,10 @@ export default {
     justify-content: center;
     color: var(--color-primary-light-400-alpha-200);
     user-select: none;
-    font-size: 20px;
-    font-family: Consolas, "Courier New", monospace;
-
-    span {
-      padding-left: 3px;
+    svg {
+      width: 42%;
+      height: 42%;
+      fill: currentColor;
     }
   }
 }

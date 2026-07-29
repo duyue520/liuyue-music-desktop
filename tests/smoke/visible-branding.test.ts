@@ -23,4 +23,15 @@ describe('visible product branding', () => {
     expect(packageInfo.homepage).toBeUndefined()
     expect(packageInfo.bugs).toBeUndefined()
   })
+
+  it('uses the Liupai mark for empty player artwork', () => {
+    const playerLayouts = [
+      'src/renderer/components/layout/PlayBar/MiniWidthProgress.vue',
+      'src/renderer/components/layout/PlayBar/MiddleWidthProgress.vue',
+      'src/renderer/components/layout/PlayBar/FullWidthProgress.vue',
+    ].map(readSource).join('\n')
+
+    expect(playerLayouts).not.toContain('L<span>X</span>')
+    expect(playerLayouts.match(/#icon-liupai-membership/g)).toHaveLength(3)
+  })
 })
