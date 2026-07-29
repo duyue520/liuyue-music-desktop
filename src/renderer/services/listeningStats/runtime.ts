@@ -11,6 +11,8 @@ export interface ListeningProgressSnapshot {
 export interface ListeningStatsRuntime {
   getState: () => LX.ListeningStatsState
   record: (snapshot: ListeningProgressSnapshot) => LX.ListeningStatsState
+  replace: (nextState: LX.ListeningStatsState) => LX.ListeningStatsState
+  resetProgress: (trackId: string, progress: number) => void
 }
 
 export const createListeningStatsRuntime = (initialState = createListeningStatsState()): ListeningStatsRuntime => {
@@ -31,6 +33,15 @@ export const createListeningStatsRuntime = (initialState = createListeningStatsS
         at: snapshot.at ?? new Date(),
       })
       return state
+    },
+    replace: (nextState) => {
+      state = nextState
+      lastProgress.clear()
+      return state
+    },
+    resetProgress: (trackId, progress) => {
+      if (!trackId) return
+      lastProgress.set(trackId, progress)
     },
   }
 }
