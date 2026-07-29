@@ -1,10 +1,20 @@
-import { init } from './db'
+import {
+  backupDatabase,
+  closeDatabase,
+  init,
+  inspectDatabase,
+  restoreDatabase,
+} from './db'
 import { exposeWorker } from '../utils/worker'
 import { list, lyric, music_url, music_other_source, download, dislike_list } from './modules/index'
 
 
 const common = {
   init,
+  inspectDatabase,
+  backupDatabase,
+  restoreDatabase,
+  closeDatabase,
 }
 
 exposeWorker(Object.assign(common, list, lyric, music_url, music_other_source, download, dislike_list))

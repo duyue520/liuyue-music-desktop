@@ -1,18 +1,22 @@
 import path from 'node:path'
-import { existsSync, mkdirSync, renameSync } from 'fs'
+import os from 'node:os'
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs'
 import { app, shell, screen, nativeTheme, dialog } from 'electron'
-import { URL_SCHEME_RXP } from '@common/constants'
+import { STORE_NAMES, URL_SCHEME_RXP } from '@common/constants'
 import { getProxy, getTheme, initHotKey, initSetting, parseEnvParams } from './utils'
 import { navigationUrlWhiteList } from '@common/config'
 import defaultSetting from '@common/defaultSetting'
+import defaultHotKey from '@common/defaultHotKey'
 import { isExistWindow as isExistMainWindow, showWindow as showMainWindow } from './modules/winMain'
 import { createAppEvent, createDislikeEvent, createListEvent } from '@main/event'
 import { isMac, log } from '@common/utils'
 import createWorkers from './worker'
 import { migrateDBData } from './utils/migrate'
-import { openDirInExplorer } from '@common/utils/electron'
 import { setProxyByHost } from '@common/utils/request'
 import { BRAND } from '@common/brand'
+import { resolveE2EDataPath } from './utils/e2eDataPath'
+import { runMigrationWithSnapshot } from './modules/backup'
+import { setSafeModeReason } from './modules/safeMode/state'
 
 export const initGlobalData = () => {
   const envParams = parseEnvParams()
@@ -126,8 +130,18 @@ export const applyElectronEnvParams = () => {
 }
 
 export const setUserDataPath = () => {
+  const e2eDataPath = resolveE2EDataPath({
+    environment: process.env,
+    argv: process.argv,
+    temporaryRoot: os.tmpdir(),
+  })
+  if (e2eDataPath) {
+    if (!existsSync(e2eDataPath)) mkdirSync(e2eDataPath, { recursive: true })
+    app.setPath('userData', e2eDataPath)
+  }
+
   // windows平台下如果应用目录下存在 portable 文件夹则将数据存在此文件下
-  if (process.platform == 'win32') {
+  if (!e2eDataPath && process.platform == 'win32') {
     const portablePath = path.join(path.dirname(app.getPath('exe')), '/portable')
     if (existsSync(portablePath)) {
       app.setPath('appData', portablePath)
@@ -285,49 +299,134 @@ const initTheme = () => {
   })
 }
 
-const backupDB = (backupPath: string) => {
-  const dbPath = path.join(global.lxDataPath, 'lx.data.db')
+const getSettingMigrationInfo = () => {
+  const targetVersion = defaultSetting.version
+  const settingPath = path.join(global.lxDataPath, `${STORE_NAMES.APP_SETTINGS}.json`)
+  if (!existsSync(settingPath)) {
+    return {
+      currentVersion: targetVersion,
+      targetVersion,
+      needsMigration: false,
+    }
+  }
+
   try {
-    renameSync(dbPath, backupPath)
-  } catch {}
-  try {
-    renameSync(`${dbPath}-wal`, `${backupPath}-wal`)
-  } catch {}
-  try {
-    renameSync(`${dbPath}-shm`, `${backupPath}-shm`)
-  } catch {}
-  openDirInExplorer(backupPath)
+    const stored = JSON.parse(readFileSync(settingPath, 'utf8')) as {
+      version?: string
+      setting?: { version?: string }
+    }
+    const currentVersion = stored.setting?.version ?? stored.version ?? 'legacy'
+    return {
+      currentVersion,
+      targetVersion,
+      needsMigration: currentVersion !== targetVersion,
+    }
+  } catch {
+    return {
+      currentVersion: 'invalid',
+      targetVersion,
+      needsMigration: true,
+    }
+  }
 }
 
-let isInitialized = false
+const getSnapshotFiles = () => readdirSync(global.lxDataPath, {
+  withFileTypes: true,
+})
+  .filter(entry => entry.isFile() && entry.name.endsWith('.json'))
+  .map(entry => entry.name)
+
+const initializePersistentData = async() => {
+  const dbFileExists = await global.lx.worker.dbService.init(global.lxDataPath)
+  if (dbFileExists === null) throw new Error('Database verification failed')
+
+  global.lx.appSetting = (await initSetting()).setting
+  if (!dbFileExists) await migrateDBData()
+
+  const hotKey = await initHotKey()
+  global.lx.hotKey.config.local = hotKey.local
+  global.lx.hotKey.config.global = hotKey.global
+  global.lx.inited = true
+}
+
+const activateSafeDefaults = async() => {
+  const dbFileExists = await global.lx.worker.dbService.init(global.lxDataPath, false)
+  if (dbFileExists === null) await global.lx.worker.dbService.closeDatabase()
+
+  global.lx.appSetting = {
+    ...defaultSetting,
+    'common.apiSource': 'temp',
+    'common.isShowAnimation': false,
+    'player.audioVisualization': false,
+  }
+  global.lx.hotKey.config.local = JSON.parse(JSON.stringify(defaultHotKey.local))
+  global.lx.hotKey.config.global = JSON.parse(JSON.stringify(defaultHotKey.global))
+  global.lx.inited = true
+}
+
+const initializeDataWithMigrationGuard = async() => {
+  const databaseInfo = await global.lx.worker.dbService.inspectDatabase(global.lxDataPath)
+  const settingInfo = getSettingMigrationInfo()
+  if (!databaseInfo.needsMigration && !settingInfo.needsMigration) {
+    await initializePersistentData()
+    return
+  }
+
+  const result = await runMigrationWithSnapshot({
+    dataPath: global.lxDataPath,
+    fromVersion: `db:${databaseInfo.currentVersion};settings:${settingInfo.currentVersion}`,
+    toVersion: `db:${databaseInfo.targetVersion};settings:${settingInfo.targetVersion}`,
+    appVersion: app.getVersion(),
+    files: getSnapshotFiles(),
+    database: databaseInfo.exists
+      ? {
+          relativePath: 'lx.data.db',
+          backup: async destination => {
+            await global.lx.worker.dbService.backupDatabase(global.lxDataPath, destination)
+          },
+          restore: async source => {
+            await global.lx.worker.dbService.restoreDatabase(global.lxDataPath, source)
+          },
+        }
+      : undefined,
+    migrate: initializePersistentData,
+    onRecovered: error => {
+      log.error(error)
+      setSafeModeReason('migration-recovered')
+    },
+  })
+
+  if (!result.recovered) return
+  await activateSafeDefaults()
+  dialog.showMessageBoxSync({
+    type: 'warning',
+    message: '流月已恢复升级前的数据',
+    detail: `本次数据升级没有完成，原始设置和音乐库已经恢复。\n\n流月将以安全模式启动。自动快照位于：${result.snapshotPath ?? global.lxDataPath}`,
+  })
+}
+
+let initializationPromise: Promise<void> | null = null
 export const initAppSetting = async() => {
-  if (!global.lx.inited) {
-    const config = await initHotKey()
-    global.lx.hotKey.config.local = config.local
-    global.lx.hotKey.config.global = config.global
-    global.lx.inited = true
-  }
-
-  if (!isInitialized) {
-    let dbFileExists = await global.lx.worker.dbService.init(global.lxDataPath)
-    if (dbFileExists === null) {
-      const backupPath = path.join(global.lxDataPath, `lx.data.db.${Date.now()}.bak`)
+  initializationPromise ??= (async() => {
+    try {
+      await initializeDataWithMigrationGuard()
+    } catch (error) {
+      log.error(error)
+      setSafeModeReason('startup-data-error')
+      await activateSafeDefaults()
       dialog.showMessageBoxSync({
-        type: 'warning',
-        message: 'Database verify failed',
-        detail: `数据库表结构校验失败，我们将把有问题的数据库备份到：${backupPath}\n若此问题导致你的数据丢失，你可以尝试从备份文件找回它们。\n\nThe database table structure verification failed, we will back up the problematic database to: ${backupPath}\nIf this problem causes your data to be lost, you can try to retrieve them from the backup file.`,
+        type: 'error',
+        message: '流月无法读取数据',
+        detail: '应用已使用安全默认设置启动，原始文件没有被删除。请从设置中的数据恢复入口检查备份。',
       })
-      backupDB(backupPath)
-      dbFileExists = await global.lx.worker.dbService.init(global.lxDataPath)
     }
-    global.lx.appSetting = (await initSetting()).setting
-    if (!dbFileExists) await migrateDBData().catch(err => { log.error(err) })
-    initTheme()
-    if (envParams.cmdParams.dt == null) envParams.cmdParams.dt = !global.lx.appSetting['common.transparentWindow']
-  }
-  // global.lx.theme = getTheme()
 
-  isInitialized ||= true
+    initTheme()
+    if (envParams.cmdParams.dt == null) {
+      envParams.cmdParams.dt = !global.lx.appSetting['common.transparentWindow']
+    }
+  })()
+  await initializationPromise
 }
 
 export const quitApp = () => {
