@@ -1,0 +1,491 @@
+<style>
+  .screen-stack {
+    display: grid;
+    gap: 26px;
+    margin-top: 22px;
+  }
+  .desktop {
+    border: 1px solid #cfd3da;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f4f3ee;
+    box-shadow: 0 22px 48px rgba(27,29,35,.12);
+  }
+  .titlebar {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 13px;
+    background: #17191f;
+    color: #f8f7ef;
+  }
+  .app-logo {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    background: #f4ca3b;
+    position: relative;
+  }
+  .app-logo::before {
+    content: "";
+    position: absolute;
+    width: 3px;
+    height: 12px;
+    background: #17191f;
+    left: 6px;
+    top: 6px;
+    box-shadow: 5px -2px 0 #d94f3d, 10px 2px 0 #3a9f92;
+    border-radius: 2px;
+  }
+  .titlebar strong { font-size: 13px; }
+  .window-tools {
+    margin-left: auto;
+    display: flex;
+    gap: 13px;
+    opacity: .6;
+    font-size: 11px;
+  }
+  .app-body {
+    display: grid;
+    grid-template-columns: 154px 1fr;
+    min-height: 470px;
+  }
+  .sidebar {
+    background: #ecebe5;
+    border-right: 1px solid #dbdad4;
+    padding: 18px 12px 70px;
+    position: relative;
+  }
+  .nav-label {
+    font-size: 10px;
+    color: #85837c;
+    margin: 10px 9px 7px;
+  }
+  .nav-item {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+    color: #55534e;
+    font-size: 12px;
+    border-radius: 5px;
+  }
+  .nav-item.active {
+    background: #fff;
+    color: #191b21;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(40,38,30,.06);
+  }
+  .nav-icon {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    opacity: .72;
+  }
+  .member-entry {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    border-top: 1px solid #d1d0ca;
+    padding-top: 12px;
+  }
+  .member-entry .nav-icon {
+    border-radius: 50%;
+    border-color: #d94f3d;
+  }
+  .main {
+    min-width: 0;
+    padding: 16px 20px 76px;
+    position: relative;
+  }
+  .top-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .search {
+    width: min(310px, 48%);
+    height: 30px;
+    border: 1px solid #d6d5cf;
+    background: #fff;
+    border-radius: 6px;
+    color: #9a9892;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .top-status {
+    margin-left: auto;
+    font-size: 11px;
+    color: #706e67;
+  }
+  .trial {
+    color: #c44335;
+    font-weight: 700;
+  }
+  .feature {
+    margin-top: 18px;
+    min-height: 132px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    background: #17191f;
+    color: #fff;
+    overflow: hidden;
+    border-radius: 7px;
+  }
+  .feature-copy {
+    padding: 22px 24px;
+  }
+  .feature-copy small { color: #f4ca3b; }
+  .feature-copy h3 {
+    font-size: 25px;
+    line-height: 1.13;
+    margin: 8px 0 7px;
+  }
+  .feature-copy p {
+    margin: 0;
+    color: #b9b9b5;
+    font-size: 11px;
+  }
+  .feature-art {
+    position: relative;
+    background:
+      linear-gradient(145deg, transparent 0 49%, #f4ca3b 49% 53%, transparent 53%),
+      linear-gradient(35deg, #3a9f92 0 32%, #d94f3d 32% 58%, #f4ca3b 58%);
+  }
+  .feature-art::before {
+    content: "";
+    position: absolute;
+    width: 74px;
+    height: 74px;
+    border: 17px solid #17191f;
+    border-radius: 50%;
+    left: 37%;
+    top: 21%;
+  }
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 19px 0 10px;
+  }
+  .section-title h4 { margin: 0; font-size: 15px; }
+  .section-title span { font-size: 10px; color: #8b8982; }
+  .cover-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 11px;
+  }
+  .cover {
+    min-width: 0;
+  }
+  .cover-art {
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: #d94f3d;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover:nth-child(2) .cover-art { background: #3a9f92; }
+  .cover:nth-child(3) .cover-art { background: #f4ca3b; }
+  .cover:nth-child(4) .cover-art { background: #405684; }
+  .cover:nth-child(5) .cover-art { background: #8c4b63; }
+  .cover-art::before {
+    content: "";
+    position: absolute;
+    width: 54%;
+    height: 54%;
+    border: 8px solid rgba(255,255,255,.72);
+    border-radius: 50%;
+    left: 18%;
+    top: 18%;
+  }
+  .cover p {
+    margin: 7px 0 0;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .playerbar {
+    position: absolute;
+    z-index: 5;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 58px;
+    background: rgba(255,255,255,.94);
+    border-top: 1px solid #deddd7;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 18px;
+  }
+  .track {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 10px;
+  }
+  .track-art {
+    width: 34px;
+    height: 34px;
+    border-radius: 4px;
+    background: #17191f;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  .control {
+    width: 10px;
+    height: 10px;
+    background: #77766f;
+    border-radius: 50%;
+  }
+  .control.play {
+    width: 28px;
+    height: 28px;
+    background: #17191f;
+  }
+  .volume {
+    justify-self: end;
+    width: 62px;
+    height: 3px;
+    background: #c8c7c1;
+  }
+
+  .member-layout {
+    display: grid;
+    grid-template-columns: 1.08fr .92fr;
+    gap: 24px;
+    margin-top: 18px;
+  }
+  .member-head {
+    padding: 20px 22px;
+    background: #17191f;
+    color: #fff;
+    border-left: 5px solid #f4ca3b;
+  }
+  .member-head small { color: #f4ca3b; }
+  .member-head h3 { margin: 7px 0 5px; font-size: 23px; }
+  .member-head p { margin: 0; color: #b9b9b5; font-size: 11px; }
+  .benefits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid #d9d8d2;
+    border-top: 0;
+  }
+  .benefit {
+    padding: 14px 16px;
+    min-height: 57px;
+    border-bottom: 1px solid #e1e0da;
+    font-size: 11px;
+  }
+  .benefit:nth-child(odd) { border-right: 1px solid #e1e0da; }
+  .benefit strong { display: block; margin-bottom: 4px; }
+  .benefit span { color: #77756e; }
+  .redeem {
+    margin-top: 14px;
+    border-top: 1px solid #d2d1cb;
+    padding-top: 14px;
+  }
+  .redeem h4 { margin: 0 0 9px; }
+  .code-row {
+    display: grid;
+    grid-template-columns: 1fr 70px;
+    gap: 8px;
+  }
+  .code-input, .primary-btn {
+    height: 34px;
+    border-radius: 5px;
+  }
+  .code-input {
+    border: 1px solid #c9c8c2;
+    background: #fff;
+    color: #a09e97;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    font-size: 11px;
+  }
+  .primary-btn {
+    background: #17191f;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .pay-panel {
+    border-left: 1px solid #d5d4ce;
+    padding-left: 24px;
+  }
+  .price-line {
+    display: flex;
+    align-items: end;
+    gap: 7px;
+    margin-bottom: 13px;
+  }
+  .price-line strong { font-size: 31px; line-height: 1; color: #d44938; }
+  .price-line span { font-size: 11px; color: #76746d; }
+  .pay-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid #c9c8c2;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .pay-tab {
+    height: 31px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .pay-tab.active {
+    background: #17191f;
+    color: #fff;
+  }
+  .qr {
+    width: 128px;
+    height: 128px;
+    margin: 15px auto 10px;
+    background:
+      repeating-linear-gradient(0deg, #17191f 0 5px, transparent 5px 10px),
+      repeating-linear-gradient(90deg, #17191f 0 5px, #fff 5px 10px);
+    border: 8px solid #fff;
+    outline: 1px solid #d0cfc9;
+  }
+  .pay-note {
+    text-align: center;
+    color: #74726b;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+  .license-links {
+    margin-top: 13px;
+    text-align: center;
+    color: #8b8982;
+    font-size: 9px;
+  }
+  @media (max-width: 880px) {
+    .app-body { grid-template-columns: 112px 1fr; }
+    .cover-grid { grid-template-columns: repeat(3, 1fr); }
+    .cover:nth-child(n+4) { display: none; }
+    .member-layout { grid-template-columns: 1fr; }
+    .pay-panel { border-left: 0; border-top: 1px solid #d5d4ce; padding: 18px 0 0; }
+  }
+</style>
+
+<h2>“流拍”首页与轻享会员中心</h2>
+<p class="subtitle">首页提高搜索、歌单和播放队列的效率；会员入口明显但不遮挡听歌。第二张图是微信/支付宝收款码与卡密兑换流程。</p>
+
+<div class="screen-stack">
+  <div class="desktop">
+    <div class="titlebar">
+      <div class="app-logo"></div><strong>流拍</strong>
+      <div class="window-tools"><span>—</span><span>□</span><span>×</span></div>
+    </div>
+    <div class="app-body">
+      <aside class="sidebar">
+        <div class="nav-label">发现</div>
+        <div class="nav-item active"><i class="nav-icon"></i>今日推荐</div>
+        <div class="nav-item"><i class="nav-icon"></i>搜索音乐</div>
+        <div class="nav-item"><i class="nav-icon"></i>排行榜</div>
+        <div class="nav-label">我的音乐</div>
+        <div class="nav-item"><i class="nav-icon"></i>收藏歌单</div>
+        <div class="nav-item"><i class="nav-icon"></i>本地音乐</div>
+        <div class="nav-item"><i class="nav-icon"></i>下载管理</div>
+        <div class="member-entry">
+          <div class="nav-item"><i class="nav-icon"></i>轻享会员</div>
+        </div>
+      </aside>
+      <main class="main">
+        <div class="top-tools">
+          <div class="search">搜索歌曲、歌手或歌单</div>
+          <div class="top-status">新人体验 <span class="trial">剩余 3 天</span></div>
+        </div>
+        <div class="feature">
+          <div class="feature-copy">
+            <small>今日听点新鲜的</small>
+            <h3>跟着节拍，发现新鲜</h3>
+            <p>从你的收藏和最近播放继续探索</p>
+          </div>
+          <div class="feature-art"></div>
+        </div>
+        <div class="section-title"><h4>为你整理</h4><span>查看全部</span></div>
+        <div class="cover-grid">
+          <div class="cover"><div class="cover-art"></div><p>今天值得循环</p></div>
+          <div class="cover"><div class="cover-art"></div><p>夜晚通勤歌单</p></div>
+          <div class="cover"><div class="cover-art"></div><p>安静写作时间</p></div>
+          <div class="cover"><div class="cover-art"></div><p>最近常听</p></div>
+          <div class="cover"><div class="cover-art"></div><p>本地收藏精选</p></div>
+        </div>
+        <div class="playerbar">
+          <div class="track"><div class="track-art"></div><span>正在播放 · 歌曲名称</span></div>
+          <div class="controls"><i class="control"></i><i class="control play"></i><i class="control"></i></div>
+          <div class="volume"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="desktop">
+    <div class="titlebar">
+      <div class="app-logo"></div><strong>流拍 · 轻享会员</strong>
+      <div class="window-tools"><span>—</span><span>□</span><span>×</span></div>
+    </div>
+    <div class="app-body">
+      <aside class="sidebar">
+        <div class="nav-label">会员中心</div>
+        <div class="nav-item active"><i class="nav-icon"></i>开通与续费</div>
+        <div class="nav-item"><i class="nav-icon"></i>兑换卡密</div>
+        <div class="nav-item"><i class="nav-icon"></i>活动福利</div>
+        <div class="member-entry">
+          <div class="nav-item"><i class="nav-icon"></i>返回音乐</div>
+        </div>
+      </aside>
+      <main class="main">
+        <div class="member-head">
+          <small>轻享会员</small>
+          <h3>新人体验还有 3 天</h3>
+          <p>开通后继续使用会员主题、增强工具和后续新增权益</p>
+        </div>
+        <div class="member-layout">
+          <section>
+            <div class="benefits">
+              <div class="benefit"><strong>原创主题</strong><span>星轨、雨幕、墨印、焰羽</span></div>
+              <div class="benefit"><strong>自定义外观</strong><span>导入自己的背景图片</span></div>
+              <div class="benefit"><strong>增强整理</strong><span>批量歌单与本地管理工具</span></div>
+              <div class="benefit"><strong>活动福利</strong><span>节日码与续费优惠</span></div>
+            </div>
+            <div class="redeem">
+              <h4>已有卡密</h4>
+              <div class="code-row">
+                <div class="code-input">输入流拍卡密</div>
+                <div class="primary-btn">立即兑换</div>
+              </div>
+            </div>
+          </section>
+          <aside class="pay-panel">
+            <div class="price-line"><strong>¥3.9</strong><span>首月体验 · 后续 ¥4.9/月</span></div>
+            <div class="pay-tabs">
+              <div class="pay-tab active">微信支付</div>
+              <div class="pay-tab">支付宝</div>
+            </div>
+            <div class="qr"></div>
+            <div class="pay-note">扫码付款后联系卖家获取卡密<br>也可以先继续浏览，不强制打断</div>
+            <div class="license-links">流拍软件使用协议 · 开源及第三方许可</div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>

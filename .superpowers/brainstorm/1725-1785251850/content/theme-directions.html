@@ -1,0 +1,233 @@
+<style>
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+  }
+  .theme {
+    border: 1px solid #d8dce3;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .theme:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgba(31, 37, 48, .13);
+  }
+  .theme.selected {
+    box-shadow: 0 0 0 2px #f05b45, 0 16px 34px rgba(31, 37, 48, .13);
+  }
+  .preview {
+    height: 238px;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+  }
+  .preview::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(9, 10, 16, .74), rgba(9, 10, 16, .08));
+  }
+  .theme-ui {
+    position: absolute;
+    z-index: 3;
+    inset: 16px;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 18px;
+  }
+  .theme-side {
+    border-right: 1px solid rgba(255,255,255,.22);
+    display: grid;
+    gap: 9px;
+    align-content: start;
+    padding-right: 12px;
+  }
+  .theme-line {
+    height: 7px;
+    border-radius: 2px;
+    background: rgba(255,255,255,.42);
+  }
+  .theme-copy {
+    align-self: center;
+  }
+  .theme-copy strong {
+    display: block;
+    font-size: 25px;
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .theme-copy span {
+    font-size: 12px;
+    opacity: .78;
+  }
+  .theme-player {
+    position: absolute;
+    z-index: 4;
+    left: 15px;
+    right: 15px;
+    bottom: 13px;
+    height: 34px;
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(17,18,24,.68);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+  }
+  .theme-player i {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .theme-player b {
+    width: 44%;
+    height: 3px;
+    background: rgba(255,255,255,.45);
+    border-radius: 2px;
+  }
+  .theme-body {
+    padding: 14px 16px 17px;
+  }
+  .theme-body h3 { margin: 0 0 6px; }
+  .theme-body p { margin: 0; color: #636975; line-height: 1.5; }
+
+  .star-path {
+    background:
+      radial-gradient(circle at 78% 23%, #fff 0 1px, transparent 2px),
+      radial-gradient(circle at 62% 38%, #fff 0 1px, transparent 2px),
+      radial-gradient(circle at 90% 48%, #ffe3b0 0 2px, transparent 3px),
+      linear-gradient(152deg, #251a5c 0 34%, #e76f72 34% 51%, #f0b865 51% 59%, #386f86 59% 100%);
+  }
+  .star-path::before {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 3px;
+    background: #fff5d6;
+    right: -14px;
+    top: 49px;
+    transform: rotate(-19deg);
+    box-shadow: 0 0 15px #ffd68a;
+  }
+  .rain-city {
+    background:
+      linear-gradient(90deg, transparent 0 68%, rgba(255,255,255,.28) 68% 69%, transparent 69% 75%, rgba(255,255,255,.2) 75% 76%, transparent 76%),
+      linear-gradient(180deg, #327da6 0 48%, #91c2ce 48% 64%, #3a4e57 64% 100%);
+  }
+  .rain-city::before {
+    content: "";
+    position: absolute;
+    left: 58%;
+    right: 7%;
+    bottom: 26px;
+    height: 82px;
+    background: #24343c;
+    box-shadow: -52px 20px 0 #49616c, 58px 13px 0 #1e3038;
+  }
+  .ink-sigil {
+    background:
+      repeating-linear-gradient(24deg, transparent 0 18px, rgba(255,255,255,.07) 18px 20px),
+      #1d1c24;
+  }
+  .ink-sigil::before {
+    content: "";
+    position: absolute;
+    width: 146px;
+    height: 146px;
+    border: 3px solid #d9463e;
+    outline: 1px solid rgba(255,255,255,.25);
+    border-radius: 50%;
+    right: 37px;
+    top: 25px;
+    box-shadow: inset 0 0 0 18px #1d1c24, inset 0 0 0 21px #d9463e;
+  }
+  .ember-wing {
+    background:
+      linear-gradient(142deg, transparent 0 54%, rgba(255,210,72,.9) 54% 56%, transparent 56%),
+      linear-gradient(35deg, #15232b 0 42%, #a72f25 42% 58%, #e46a2f 58% 69%, #f2c54b 69% 73%, #1d3d42 73%);
+  }
+  .ember-wing::before {
+    content: "";
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    border: 17px solid rgba(255,240,172,.8);
+    border-left-color: transparent;
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    right: 36px;
+    top: 34px;
+    transform: rotate(23deg);
+  }
+  @media (max-width: 850px) {
+    .theme-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<h2>“流拍”原创主题方向</h2>
+<p class="subtitle">可以全部内置，也可以只选其中几套。正式背景会生成原创高分辨率图片；下面先确认气氛和配色。</p>
+
+<div class="theme-grid" data-multiselect>
+  <div class="theme" data-choice="星轨相逢" onclick="toggleSelect(this)">
+    <div class="preview star-path">
+      <div class="theme-ui">
+        <div class="theme-side"><div class="theme-line"></div><div class="theme-line"></div><div class="theme-line"></div></div>
+        <div class="theme-copy"><strong>星轨相逢</strong><span>暮色、彗星、青春与相遇</span></div>
+      </div>
+      <div class="theme-player"><i></i><span>流拍</span><b></b></div>
+    </div>
+    <div class="theme-body">
+      <h3>A · 星轨相逢</h3>
+      <p>紫暮、晚霞和长彗尾，情绪偏浪漫，但不包含任何原作人物或场景。</p>
+    </div>
+  </div>
+
+  <div class="theme" data-choice="雨幕晴空" onclick="toggleSelect(this)">
+    <div class="preview rain-city">
+      <div class="theme-ui">
+        <div class="theme-side"><div class="theme-line"></div><div class="theme-line"></div><div class="theme-line"></div></div>
+        <div class="theme-copy"><strong>雨幕晴空</strong><span>雨后城市、透光云层与湿润街道</span></div>
+      </div>
+      <div class="theme-player"><i></i><span>流拍</span><b></b></div>
+    </div>
+    <div class="theme-body">
+      <h3>B · 雨幕晴空</h3>
+      <p>冷蓝天空和城市剪影，播放器使用玻璃质感，适合沉浸式歌词页。</p>
+    </div>
+  </div>
+
+  <div class="theme" data-choice="墨印秘境" onclick="toggleSelect(this)">
+    <div class="preview ink-sigil">
+      <div class="theme-ui">
+        <div class="theme-side"><div class="theme-line"></div><div class="theme-line"></div><div class="theme-line"></div></div>
+        <div class="theme-copy"><strong>墨印秘境</strong><span>黑墨、朱印与几何仪式感</span></div>
+      </div>
+      <div class="theme-player"><i></i><span>流拍</span><b></b></div>
+    </div>
+    <div class="theme-body">
+      <h3>C · 墨印秘境</h3>
+      <p>克制的暗色主题，使用原创符号和朱红强调色，不复刻任何作品标记。</p>
+    </div>
+  </div>
+
+  <div class="theme" data-choice="焰羽夜行" onclick="toggleSelect(this)">
+    <div class="preview ember-wing">
+      <div class="theme-ui">
+        <div class="theme-side"><div class="theme-line"></div><div class="theme-line"></div><div class="theme-line"></div></div>
+        <div class="theme-copy"><strong>焰羽夜行</strong><span>火焰、夜青与疾速刀光般的节奏</span></div>
+      </div>
+      <div class="theme-player"><i></i><span>流拍</span><b></b></div>
+    </div>
+    <div class="theme-body">
+      <h3>D · 焰羽夜行</h3>
+      <p>青黑底色叠加金红焰光，热血但不使用角色服饰、武器或版权图案。</p>
+    </div>
+  </div>
+</div>

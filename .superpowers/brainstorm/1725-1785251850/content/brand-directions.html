@@ -1,0 +1,282 @@
+<style>
+  .brand-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 24px;
+  }
+  .brand-card {
+    border: 1px solid #d9dde4;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    cursor: pointer;
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+  .brand-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgba(31, 37, 48, .13);
+  }
+  .brand-card.selected {
+    border-color: #e5543d;
+    box-shadow: 0 0 0 2px rgba(229, 84, 61, .18);
+  }
+  .app-shot {
+    min-height: 310px;
+    padding: 14px;
+    position: relative;
+  }
+  .shot-top {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 34px;
+  }
+  .brand-name {
+    font-weight: 750;
+    font-size: 18px;
+  }
+  .fake-search {
+    margin-left: auto;
+    width: 42%;
+    height: 25px;
+    border-radius: 6px;
+    opacity: .7;
+  }
+  .shot-main {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .side {
+    display: grid;
+    gap: 9px;
+    align-content: start;
+  }
+  .nav-line {
+    height: 9px;
+    border-radius: 2px;
+    opacity: .48;
+  }
+  .hero-copy {
+    font-size: 24px;
+    line-height: 1.14;
+    font-weight: 800;
+    margin: 8px 0 16px;
+    max-width: 230px;
+  }
+  .album-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .album {
+    aspect-ratio: 1;
+    border-radius: 5px;
+    position: relative;
+    overflow: hidden;
+  }
+  .album::after {
+    content: "";
+    position: absolute;
+    width: 38%;
+    height: 38%;
+    border: 7px solid currentColor;
+    border-radius: 50%;
+    left: 22%;
+    top: 22%;
+    opacity: .65;
+  }
+  .player {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 13px;
+    height: 34px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .play-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+  }
+  .mini-line {
+    height: 4px;
+    border-radius: 3px;
+    flex: 1;
+    opacity: .55;
+  }
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    position: relative;
+    flex: 0 0 auto;
+  }
+  .logo-a {
+    background: #f0543d;
+  }
+  .logo-a::before,
+  .logo-a::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 3px;
+    border-radius: 2px;
+    background: #fff4d6;
+    transform: rotate(-22deg);
+  }
+  .logo-a::before { top: 11px; }
+  .logo-a::after { top: 19px; width: 13px; }
+  .logo-b {
+    background: #087f69;
+    border-radius: 50%;
+  }
+  .logo-b::before {
+    content: "";
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    border: 3px solid #eaf8c8;
+    border-top-color: transparent;
+    border-radius: 50%;
+    left: 8px;
+    top: 8px;
+    transform: rotate(35deg);
+  }
+  .logo-c {
+    background: #17191f;
+  }
+  .logo-c::before {
+    content: "";
+    position: absolute;
+    width: 4px;
+    height: 18px;
+    background: #ffcc38;
+    left: 9px;
+    top: 8px;
+    box-shadow: 7px -3px 0 #ff6b55, 14px 3px 0 #77d7c7;
+    border-radius: 2px;
+  }
+  .direction-a { background: #fff7ef; color: #24252b; }
+  .direction-a .fake-search, .direction-a .nav-line { background: #d6b9a9; }
+  .direction-a .hero-copy span { color: #e44c37; }
+  .direction-a .album:nth-child(1) { background: #f0543d; color: #ffd95f; }
+  .direction-a .album:nth-child(2) { background: #243b3d; color: #77d7c7; }
+  .direction-a .album:nth-child(3) { background: #f3be3f; color: #a53a2a; }
+  .direction-a .player { background: #fff; box-shadow: 0 8px 24px rgba(78, 45, 29, .12); }
+  .direction-a .play-dot { background: #f0543d; }
+  .direction-a .mini-line { background: #d7b9a8; }
+  .direction-b { background: #f5f8f4; color: #12372f; }
+  .direction-b .fake-search, .direction-b .nav-line { background: #9ebeb5; }
+  .direction-b .hero-copy span { color: #087f69; }
+  .direction-b .album:nth-child(1) { background: #087f69; color: #d9ff9f; }
+  .direction-b .album:nth-child(2) { background: #f3cc4d; color: #3f5a36; }
+  .direction-b .album:nth-child(3) { background: #7895dc; color: #d9ff9f; }
+  .direction-b .player { background: #e8f1ec; }
+  .direction-b .play-dot { background: #087f69; }
+  .direction-b .mini-line { background: #8bad9f; }
+  .direction-c { background: #f1f1ed; color: #17191f; }
+  .direction-c .fake-search, .direction-c .nav-line { background: #a8a9a5; }
+  .direction-c .hero-copy span { color: #d84d3c; }
+  .direction-c .album:nth-child(1) { background: #17191f; color: #ffcc38; }
+  .direction-c .album:nth-child(2) { background: #ffcc38; color: #d84d3c; }
+  .direction-c .album:nth-child(3) { background: #77d7c7; color: #17191f; }
+  .direction-c .player { background: #17191f; color: #f8f7ef; }
+  .direction-c .play-dot { background: #ffcc38; }
+  .direction-c .mini-line { background: #f8f7ef; }
+  .brand-body {
+    padding: 16px 17px 18px;
+    border-top: 1px solid #e5e7eb;
+  }
+  .brand-body h3 { margin: 0 0 7px; }
+  .brand-body p { margin: 0; color: #626874; line-height: 1.5; }
+  @media (max-width: 900px) {
+    .brand-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<h2>选择新品牌方向</h2>
+<p class="subtitle">三套都借鉴了主流桌面音乐软件的高效结构：左侧导航、顶部搜索、内容推荐和底部常驻播放器；名字仅做过初步网络重名检索，正式发布前仍需商标核查。</p>
+
+<div class="brand-grid">
+  <div class="brand-card" data-choice="弦光" onclick="toggleSelect(this)">
+    <div class="app-shot direction-a">
+      <div class="shot-top">
+        <div class="logo logo-a"></div>
+        <div class="brand-name">弦光</div>
+        <div class="fake-search"></div>
+      </div>
+      <div class="shot-main">
+        <div class="side">
+          <div class="nav-line"></div><div class="nav-line"></div><div class="nav-line"></div><div class="nav-line"></div>
+        </div>
+        <div>
+          <div class="hero-copy">让喜欢的声音，<span>亮一点</span></div>
+          <div class="album-row"><div class="album"></div><div class="album"></div><div class="album"></div></div>
+        </div>
+      </div>
+      <div class="player"><div class="play-dot"></div><div>正在播放</div><div class="mini-line"></div></div>
+    </div>
+    <div class="brand-body">
+      <h3>A · 弦光</h3>
+      <p>温暖、清爽、有记忆点。珊瑚红配柠檬黄和墨绿，适合大众音乐播放器，也方便做醒目的会员入口。</p>
+    </div>
+  </div>
+
+  <div class="brand-card" data-choice="听序" onclick="toggleSelect(this)">
+    <div class="app-shot direction-b">
+      <div class="shot-top">
+        <div class="logo logo-b"></div>
+        <div class="brand-name">听序</div>
+        <div class="fake-search"></div>
+      </div>
+      <div class="shot-main">
+        <div class="side">
+          <div class="nav-line"></div><div class="nav-line"></div><div class="nav-line"></div><div class="nav-line"></div>
+        </div>
+        <div>
+          <div class="hero-copy">今天，从<span>这一首</span>开始</div>
+          <div class="album-row"><div class="album"></div><div class="album"></div><div class="album"></div></div>
+        </div>
+      </div>
+      <div class="player"><div class="play-dot"></div><div>我的播放队列</div><div class="mini-line"></div></div>
+    </div>
+    <div class="brand-body">
+      <h3>B · 听序</h3>
+      <p>安静、有秩序、偏生活方式。松石绿配浅黄和雾蓝，适合强调收藏、歌单整理与长时间使用。</p>
+    </div>
+  </div>
+
+  <div class="brand-card" data-choice="流拍" onclick="toggleSelect(this)">
+    <div class="app-shot direction-c">
+      <div class="shot-top">
+        <div class="logo logo-c"></div>
+        <div class="brand-name">流拍</div>
+        <div class="fake-search"></div>
+      </div>
+      <div class="shot-main">
+        <div class="side">
+          <div class="nav-line"></div><div class="nav-line"></div><div class="nav-line"></div><div class="nav-line"></div>
+        </div>
+        <div>
+          <div class="hero-copy">跟着节拍，<span>发现新鲜</span></div>
+          <div class="album-row"><div class="album"></div><div class="album"></div><div class="album"></div></div>
+        </div>
+      </div>
+      <div class="player"><div class="play-dot"></div><div>下一首推荐</div><div class="mini-line"></div></div>
+    </div>
+    <div class="brand-body">
+      <h3>C · 流拍</h3>
+      <p>年轻、利落、节奏感更强。黑白基础加黄红青三色，适合突出发现音乐和活动玩法。</p>
+    </div>
+  </div>
+</div>
