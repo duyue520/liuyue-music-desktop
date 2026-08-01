@@ -1,14 +1,16 @@
 <template>
-  <div v-show="!isFullscreen" ref="dom_btns" :class="$style.control">
+  <div ref="dom_btns" :class="$style.control">
     <button type="button" :class="[$style.btn, $style.min]" :aria-label="$t('min')" ignore-tip :title="$t('min')" @click="minWindow">
       <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%" viewBox="0 0 24 24" space="preserve">
         <use xlink:href="#icon-window-minimize-2" />
       </svg>
     </button>
-    <button type="button" :class="[$style.btn, $style.fullscreen]" :aria-label="$t('fullscreen_enter')" ignore-tip :title="$t('fullscreen_enter')" @click="toggleMainWindowFullscreen">
-      <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%" viewBox="0 0 24 24" space="preserve">
-        <use xlink:href="#icon-fullscreen" />
-      </svg>
+    <button type="button" :class="[$style.btn, $style.max]" :aria-label="$t(isWindowMaximized ? 'restore' : 'max')" ignore-tip :title="$t(isWindowMaximized ? 'restore' : 'max')" @click="toggleMaxWindow">
+      <svg-icon v-if="isWindowMaximized" name="window-restore-2" />
+      <svg-icon v-else name="window-maximize-2" />
+    </button>
+    <button type="button" :class="[$style.btn, $style.fullscreen]" :aria-label="$t(isFullscreen ? 'fullscreen_exit' : 'fullscreen_enter')" ignore-tip :title="$t(isFullscreen ? 'fullscreen_exit' : 'fullscreen_enter')" @click="toggleMainWindowFullscreen">
+      <svg-icon :name="isFullscreen ? 'fullscreen-exit' : 'fullscreen'" />
     </button>
     <button type="button" :class="[$style.btn, $style.close]" :aria-label="$t('close')" ignore-tip :title="$t('close')" @click="closeWindow">
       <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" height="60%" viewBox="0 0 24 24" space="preserve">
@@ -19,15 +21,21 @@
 </template>
 
 <script setup>
-import { minWindow, closeWindow } from '@renderer/utils/ipc'
+import { minWindow, maxWindow, closeWindow } from '@renderer/utils/ipc'
 import { toggleMainWindowFullscreen } from '@renderer/utils/fullscreen'
 import { onMounted, onBeforeUnmount, ref, useCssModule } from '@common/utils/vueTools'
 // import { getRandom } from '../../utils'
 import { isFullscreen } from '@renderer/store'
+import { appSetting } from '@renderer/store/setting'
 
 const dom_btns = ref()
+const isWindowMaximized = ref(appSetting['common.windowMaximized'])
 
 const cssModule = useCssModule()
+
+const toggleMaxWindow = async() => {
+  isWindowMaximized.value = await maxWindow()
+}
 
 const handle_focus = () => {
   if (!dom_btns.value) return
@@ -86,8 +94,15 @@ onBeforeUnmount(() => {
     cursor: pointer;
     color: var(--color-font-label);
     transition: background-color 0.2s ease-in-out;
+    :global(.svg-icon) {
+      width: 14px;
+      height: 14px;
+    }
     &.hover {
       &.min, &.max {
+        background-color: var(--color-button-background-hover);
+      }
+      &.fullscreen {
         background-color: var(--color-button-background-hover);
       }
       &.close {

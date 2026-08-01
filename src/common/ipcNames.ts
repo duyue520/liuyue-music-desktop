@@ -42,6 +42,10 @@ const modules = {
     overwrite_dislike_music_infos: 'overwrite_dislike_music_infos',
     clear_dislike_music_infos: 'clear_dislike_music_infos',
   },
+  listeningStats: {
+    get: 'get',
+    replace: 'replace',
+  },
   winMain: {
     focus: 'focus',
     close: 'close',
@@ -194,6 +198,7 @@ for (const moduleName of Object.keys(modules) as Array<keyof typeof modules>) {
 export const CMMON_EVENT_NAME = modules.common
 export const PLAYER_EVENT_NAME = modules.player
 export const DISLIKE_EVENT_NAME = modules.dislike
+export const LISTENING_STATS_RENDERER_EVENT_NAME = modules.listeningStats
 export const WIN_MAIN_RENDERER_EVENT_NAME = modules.winMain
 export const WIN_LYRIC_RENDERER_EVENT_NAME = modules.winLyric
 export const HOTKEY_RENDERER_EVENT_NAME = modules.hotKey

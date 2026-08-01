@@ -130,7 +130,7 @@ body {
 
 #left {
   flex: none;
-  width: @width-app-left;
+  width: 88px;
 }
 #right {
   flex: auto;

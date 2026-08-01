@@ -1,11 +1,19 @@
 import { rendererSend, rendererInvoke, rendererOn, rendererOff } from '@common/rendererIpc'
-import { HOTKEY_RENDERER_EVENT_NAME, WIN_MAIN_RENDERER_EVENT_NAME, CMMON_EVENT_NAME } from '@common/ipcNames'
+import { HOTKEY_RENDERER_EVENT_NAME, WIN_MAIN_RENDERER_EVENT_NAME, CMMON_EVENT_NAME, LISTENING_STATS_RENDERER_EVENT_NAME } from '@common/ipcNames'
 import { type ProgressInfo, type UpdateDownloadedEvent, type UpdateInfo } from 'electron-updater'
 import { markRaw } from '@common/utils/vueTools'
 import * as hotKeys from '@common/hotKey'
 import { APP_EVENT_NAMES, DATA_KEYS, DEFAULT_SETTING } from '@common/constants'
 
 type RemoveListener = () => void
+
+export const getListeningStats = async() => {
+  return rendererInvoke<LX.ListeningStatsState>(LISTENING_STATS_RENDERER_EVENT_NAME.get)
+}
+
+export const replaceListeningStats = async(stats: LX.ListeningStatsState, flush = false) => {
+  return rendererInvoke<{ stats: LX.ListeningStatsState, flush: boolean }, LX.ListeningStatsState>(LISTENING_STATS_RENDERER_EVENT_NAME.replace, { stats, flush })
+}
 
 export const getSetting = async() => {
   return rendererInvoke<LX.AppSetting>(CMMON_EVENT_NAME.get_app_setting)
@@ -690,8 +698,8 @@ export const minWindow = () => {
 /**
  * 最大化窗口
  */
-export const maxWindow = () => {
-  rendererSend(WIN_MAIN_RENDERER_EVENT_NAME.max)
+export const maxWindow = async() => {
+  return rendererInvoke<boolean>(WIN_MAIN_RENDERER_EVENT_NAME.max)
 }
 
 /**

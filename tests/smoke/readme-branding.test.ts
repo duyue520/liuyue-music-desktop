@@ -19,7 +19,6 @@ describe('Liuyue README branding', () => {
     for (const file of [
       'doc/images/liuyue-icon.png',
       'doc/images/liuyue-main.png',
-      'doc/images/liuyue-membership.png',
       'LICENSE',
       'NOTICE',
       'licenses/OPEN-SOURCE-NOTICES.txt',

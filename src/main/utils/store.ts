@@ -3,6 +3,7 @@ import { dialog, shell } from 'electron'
 import path from 'node:path'
 import fs from 'node:fs'
 import { log } from '@common/utils'
+import { atomicWriteJsonSync } from '@main/modules/backup/atomicFs'
 
 type Stores = Record<string, Store>
 
@@ -11,25 +12,14 @@ const stores: Stores = {}
 
 class Store {
   private readonly filePath: string
-  private readonly dirPath: string
   private store: Record<string, any>
 
   private writeFile() {
-    const tempPath = this.filePath + '.' + Math.random().toString().substring(2, 10) + '.temp'
-    try {
-      fs.writeFileSync(tempPath, JSON.stringify(this.store, null, '\t'), 'utf8')
-    } catch (err: any) {
-      if (err.code === 'ENOENT') {
-        fs.mkdirSync(this.dirPath, { recursive: true })
-        fs.writeFileSync(tempPath, JSON.stringify(this.store, null, '\t'), 'utf8')
-      } else throw err
-    }
-    fs.renameSync(tempPath, this.filePath)
+    atomicWriteJsonSync(this.filePath, this.store)
   }
 
   constructor(filePath: string, clearInvalidConfig: boolean = false) {
     this.filePath = filePath
-    this.dirPath = path.dirname(this.filePath)
 
     let store: Record<string, any>
     if (fs.existsSync(this.filePath)) {
@@ -89,6 +79,10 @@ export default (name: string, isIgnoredError = true, isShowErrorAlert = true): S
 
 
     const backPath = storePath + '.bak'
+    const relativeBackupPath = path.relative(global.lxDataPath, backPath)
+    if (relativeBackupPath.startsWith('..') || path.isAbsolute(relativeBackupPath)) {
+      throw new Error(`Refusing to move an invalid store outside the data directory: ${backPath}`)
+    }
     fs.renameSync(storePath, backPath)
     if (isShowErrorAlert) {
       dialog.showMessageBoxSync({

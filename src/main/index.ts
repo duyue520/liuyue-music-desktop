@@ -12,6 +12,7 @@ import {
 import { isLinux } from '@common/utils'
 import { initAppSetting } from '@main/app'
 import registerModules from '@main/modules'
+import { runEarlyStartup } from './utils/startupOrder'
 
 // 初始化应用
 const init = () => {
@@ -22,10 +23,12 @@ const init = () => {
   })
 }
 
-initGlobalData()
-initSingleInstanceHandle()
-applyElectronEnvParams()
-setUserDataPath()
+runEarlyStartup({
+  initGlobalData,
+  applyElectronEnvParams,
+  setUserDataPath,
+  initSingleInstanceHandle,
+})
 registerDeeplink(init)
 listenerAppEvent(init)
 

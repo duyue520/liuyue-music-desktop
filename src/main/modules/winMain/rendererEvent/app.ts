@@ -5,7 +5,7 @@ import { WIN_MAIN_RENDERER_EVENT_NAME } from '@common/ipcNames'
 // import { name as defaultName } from '../../../../../package.json'
 import {
   minimize,
-  maximize,
+  toggleMaximize,
   closeWindow,
   showWindow,
   setFullScreen,
@@ -47,8 +47,8 @@ export default () => {
   mainOn(WIN_MAIN_RENDERER_EVENT_NAME.min, () => {
     minimize()
   })
-  mainOn(WIN_MAIN_RENDERER_EVENT_NAME.max, () => {
-    maximize()
+  mainHandle<undefined, boolean>(WIN_MAIN_RENDERER_EVENT_NAME.max, async() => {
+    return toggleMaximize()
   })
   mainOn(WIN_MAIN_RENDERER_EVENT_NAME.focus, () => {
     showWindow()

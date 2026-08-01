@@ -2,6 +2,7 @@
 transition(enter-active-class="animated slideInRight" leave-active-class="animated slideOutDown" @after-enter="handleAfterEnter" @after-leave="handleAfterLeave")
   div(v-if="isShowPlayerDetail" :class="[$style.container, { fullscreen: isFullscreen }]" @contextmenu="handleContextMenu")
     div(:class="$style.bg")
+    ThemeStage(:visible="visibled")
     //- div(:class="$style.bg" :style="bgStyle")
     //- div(:class="$style.bg2")
     ControlBtnsLeftHeader(v-if="appSetting['common.controlBtnPosition'] == 'left'")
@@ -45,6 +46,7 @@ import PlayBar from './PlayBar.vue'
 import MusicComment from './components/MusicComment/index.vue'
 import ControlBtnsLeftHeader from './ControlBtnsLeftHeader.vue'
 import ControlBtnsRightHeader from './ControlBtnsRightHeader.vue'
+import ThemeStage from './ThemeStage.vue'
 import { registerAutoHideMounse, unregisterAutoHideMounse } from './autoHideMounse'
 import { appSetting } from '@renderer/store/setting'
 import { closeWindow, maxWindow, minWindow, setFullScreen } from '@renderer/utils/ipc'
@@ -54,6 +56,7 @@ export default {
   components: {
     ControlBtnsLeftHeader,
     ControlBtnsRightHeader,
+    ThemeStage,
     LyricPlayer,
     PlayBar,
     MusicComment,
@@ -120,7 +123,7 @@ export default {
         minWindow()
       },
       max() {
-        maxWindow()
+        void maxWindow()
       },
       close() {
         closeWindow()

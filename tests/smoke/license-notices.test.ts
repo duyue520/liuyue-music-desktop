@@ -13,8 +13,8 @@ describe('liuyue legal notices', () => {
     expect(read('licenses/OPEN-SOURCE-NOTICES.txt')).toContain('lyswhut/lx-music-desktop')
   })
 
-  it('ships a separate agreement for liuyue additions', () => {
-    expect(read('licenses/LIUYUE-EULA.zh-CN.txt')).toContain('流月软件使用许可协议')
+  it('ships a Chinese use and open-source notice', () => {
+    expect(read('licenses/LIUYUE-EULA.zh-CN.txt')).toContain('流月软件使用与开源许可说明')
     expect(read('NOTICE')).toContain('流月桌面客户端')
   })
 
@@ -25,7 +25,7 @@ describe('liuyue legal notices', () => {
     expect(about).toContain('关于流月')
     expect(about).toContain('lyswhut/lx-music-desktop')
     expect(about).not.toContain('strong 落雪无痕')
-    expect(pact).toContain('流月软件使用许可协议')
-    expect(pact).not.toContain('本项目完全免费')
+    expect(pact).toContain('流月首次使用须知')
+    expect(pact).toContain('免费、开源，无需注册账号')
   })
 })

@@ -1,6 +1,9 @@
 <template>
   <div :class="[$style.toolbar, { [$style.fullscreen]: isFullscreen }, appSetting['common.controlBtnPosition'] == 'left' ? $style.controlBtnLeft : $style.controlBtnRight]">
-    <SearchInput :placeholder="$t('search__welcome')" />
+    <div :class="$style.mainTools">
+      <HistoryControls />
+      <SearchInput :placeholder="$t('search__welcome')" />
+    </div>
     <div v-if="appSetting['common.controlBtnPosition'] == 'left'" :class="$style.logo">流月</div>
     <ControlBtns v-else />
   </div>
@@ -10,6 +13,7 @@
 import { isFullscreen } from '@renderer/store'
 import { appSetting } from '@renderer/store/setting'
 import ControlBtns from './ControlBtns.vue'
+import HistoryControls from './HistoryControls.vue'
 import SearchInput from './SearchInput.vue'
 
 </script>
@@ -42,6 +46,12 @@ import SearchInput from './SearchInput.vue'
   &.controlBtnRight {
     justify-content: space-between;
   }
+}
+
+.mainTools {
+  display: flex;
+  min-width: 0;
+  align-items: center;
 }
 
 .logo {

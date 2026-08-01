@@ -10,11 +10,7 @@ describe('brand configuration', () => {
     expect(BRAND.tagline).toBe('跟着节拍，发现新鲜')
   })
 
-  it('keeps membership pricing in one configuration object', () => {
-    expect(BRAND.pricing).toEqual({
-      trialDays: 3,
-      firstMonth: 3.9,
-      monthly: 4.9,
-    })
+  it('has no commercial plan configuration', () => {
+    expect(BRAND).not.toHaveProperty('pricing')
   })
 })

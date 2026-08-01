@@ -30,7 +30,17 @@ export const updateSetting = window.lxData.updateSetting = (setting: Partial<LX.
  * @param isAgreePact 是否同意协议
  */
 export const saveAgreePact = (isAgreePact: boolean) => {
-  updateSetting({ 'common.isAgreePact': isAgreePact })
+  if (isAgreePact) {
+    updateSetting({
+      'common.isAgreePact': true,
+      'common.pactAcceptedAt': Date.now(),
+    })
+    return
+  }
+  updateSetting({
+    'common.isAgreePact': false,
+    'common.pactAcceptedAt': 0,
+  })
 }
 
 /**
