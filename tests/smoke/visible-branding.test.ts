@@ -18,7 +18,7 @@ describe('visible product branding', () => {
   it('does not present the upstream maintainer as the Liuyue operator', () => {
     const packageInfo = JSON.parse(readSource('package.json'))
 
-    expect(packageInfo.version).toBe('0.1.0')
+    expect(packageInfo.version).toBe('0.1.1')
     expect(packageInfo.author.name).toBe('流月软件运营者')
     expect(packageInfo.homepage).toBeUndefined()
     expect(packageInfo.bugs).toBeUndefined()
