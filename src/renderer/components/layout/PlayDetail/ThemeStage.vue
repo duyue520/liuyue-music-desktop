@@ -51,11 +51,12 @@ export default {
     onMounted(() => {
       mounted = true
       const mediaQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+      const deviceMemory = Reflect.get(navigator, 'deviceMemory')
       motionLevel.value = resolveMotionLevel({
         preference: 'auto',
         reducedMotion: mediaQuery?.matches ?? false,
         cores: navigator.hardwareConcurrency ?? 4,
-        memoryGb: navigator.deviceMemory ?? 4,
+        memoryGb: typeof deviceMemory == 'number' ? deviceMemory : 4,
       })
       startMotion()
     })

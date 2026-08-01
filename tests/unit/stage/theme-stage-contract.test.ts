@@ -14,6 +14,9 @@ describe('theme playback stage contract', () => {
     expect(stage).toContain('data-motion-level')
     expect(stage).toContain('requestAnimationFrame')
     expect(stage).toContain('cancelAnimationFrame')
+    expect(stage).toContain("Reflect.get(navigator, 'deviceMemory')")
+    expect(stage).toContain("typeof deviceMemory == 'number' ? deviceMemory : 4")
+    expect(stage).not.toContain('navigator.deviceMemory')
     expect(stage).not.toMatch(/fetch\(|WebSocket|three/i)
   })
 
